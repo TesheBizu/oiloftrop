@@ -20,4 +20,20 @@ export const profile = {
     { label: 'Graduating', value: 'June 2027' },
     { label: 'Languages', value: 'English, Amharic' },
   ],
+  about: {
+    paragraphs: [
+      'I work on every part of an app, from the database to the screen. ' +
+        'I’m strongest at the front end: responsive interfaces made of reusable React components.',
+      'My two main projects are a mobile app that manages queues for places like clinics and banks, ' +
+        'and a book shop system that I planned, built and tested with a team in C#.',
+      'I use Git for version control and Docker for consistent development environments, ' +
+        'and I have a foundation in natural language processing.',
+    ],
+    timeline: [
+      { when: '2024', what: 'Started my degree', detail: 'BSc in Information Systems, Bahir Dar University' },
+      { when: 'April 2026', what: 'Shared the Book Shopping System', detail: 'Team project in C# and .NET' },
+      { when: 'May 2026', what: 'Built the first Smart Queue app', detail: 'Flutter, Firebase and Riverpod' },
+      { when: 'June 2027', what: 'Graduating', detail: 'Expected finish of my degree' },
+    ],
+  },
 };

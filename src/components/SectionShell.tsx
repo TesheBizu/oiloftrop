@@ -23,6 +23,7 @@ export function SectionShell({ id, heading, index = 1, children }: SectionShellP
     <section
       id={id}
       className="
+        quiet-grid
         min-h-screen
         flex flex-col justify-center
         px-6 md:px-16 lg:px-28

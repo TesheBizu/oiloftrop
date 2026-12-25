@@ -13,7 +13,7 @@ const order = (i: number) => ({ '--order': i }) as CSSProperties;
 
 export function Home() {
   return (
-    <section id="home" className="home">
+    <section id="home" className="home quiet-grid">
       <ParkedCar />
 
       <div className="home-text">

@@ -9,6 +9,7 @@
  */
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Header } from './components/Header';
+import { About } from './components/About';
 import { Home } from './components/Home';
 import { SectionShell } from './components/SectionShell';
 import { Cursor } from './components/Cursor';
@@ -40,7 +41,7 @@ export function App() {
 
         <main>
           <Home />
-          <SectionShell id="about"      heading="About"      index={2} />
+          <About />
           <SectionShell id="skills"     heading="Skills"     index={3} />
           <SectionShell id="projects"   heading="Projects"   index={4} />
           <SectionShell id="experience" heading="Experience" index={5} />

@@ -241,11 +241,17 @@ html.custom-cursor-active [contenteditable="true"] {
   overflow: hidden;
 }
 
-/* Quiets the blueprint grid behind the words */
-.home::before {
+/* Quiets the blueprint grid behind a section's words */
+.quiet-grid {
+  position: relative;
+  isolation: isolate;
+}
+
+.quiet-grid::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   background: linear-gradient(90deg, var(--bg) 45%, transparent 85%);
   opacity: 0.8;
 }
@@ -358,7 +364,7 @@ html.custom-cursor-active [contenteditable="true"] {
 }
 
 @media (max-width: 1023px) {
-  .home::before {
+  .quiet-grid::before {
     background: var(--bg);
   }
 
@@ -393,6 +399,101 @@ html:not(.intro-done) .parked-car-body {
   opacity: 0;
   transform: translateX(-45%);
   transition: none;
+}
+
+/* ─── About ─────────────────────────────────────────────────────────────── */
+.about {
+  display: grid;
+  gap: 3rem clamp(3rem, 6vw, 6rem);
+  max-width: 88rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 1180px) {
+  .about {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    /* Leaves the corner to the track map */
+    padding-right: 6rem;
+  }
+}
+
+.about-text {
+  max-width: 38em;
+  font-size: clamp(1.125rem, 1.35vw, 1.5rem);
+  line-height: 1.65;
+}
+
+.about-text p {
+  margin: 0 0 1.1rem;
+}
+
+/* A stretch of track: driven up to now, still ahead after that */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 1.6rem 2rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: -0.5rem;
+  left: 5px;
+  width: 3px;
+  background: var(--track);
+}
+
+.timeline li:nth-last-child(2)::before {
+  background: repeating-linear-gradient(var(--track) 0 7px, transparent 7px 14px);
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li:last-child::before {
+  display: none;
+}
+
+.timeline li::after {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--track);
+  border-radius: 50%;
+  background: var(--track);
+}
+
+.timeline li:last-child::after {
+  background: var(--bg);
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.timeline-when {
+  color: var(--mute);
+  font-size: clamp(0.9375rem, 1.05vw, 1.15rem);
+}
+
+.timeline-what {
+  font-size: clamp(1.125rem, 1.35vw, 1.5rem);
+  font-weight: 600;
+}
+
+.timeline-detail {
+  color: var(--mute);
+  font-size: clamp(1rem, 1.1vw, 1.2rem);
 }
 
 /* ─── Intro ─────────────────────────────────────────────────────────────── */
