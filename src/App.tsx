@@ -9,6 +9,7 @@
  */
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Header } from './components/Header';
+import { Home } from './components/Home';
 import { SectionShell } from './components/SectionShell';
 import { Cursor } from './components/Cursor';
 import { IntroScreen } from './components/IntroScreen';
@@ -38,13 +39,7 @@ export function App() {
         <Header />
 
         <main>
-          <SectionShell id="home" heading="Pit Wall" index={1}>
-            <p className="text-mute max-w-xl leading-relaxed text-lg">
-              Race-engineer precision meets software craftsmanship.
-              Scroll down to explore the control room.
-            </p>
-          </SectionShell>
-
+          <Home />
           <SectionShell id="about"      heading="About"      index={2} />
           <SectionShell id="skills"     heading="Skills"     index={3} />
           <SectionShell id="projects"   heading="Projects"   index={4} />

@@ -195,38 +195,204 @@ html.custom-cursor-active [contenteditable="true"] {
   background-color: var(--line);
 }
 
-/* ─── Home section reveal after intro ───────────────────────────────────── */
-html:not(.intro-done) #home h2,
-html:not(.intro-done) #home p {
+/* ─── Buttons ───────────────────────────────────────────────────────────── */
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border: 1px solid var(--mute);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.button:hover {
+  border-color: var(--text);
+}
+
+.button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.button-primary:hover {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.button:focus-visible,
+.home-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ─── Home ──────────────────────────────────────────────────────────────── */
+.home {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - 56px);
+  padding: 2rem clamp(1.5rem, 8vw, 7rem) 3rem;
+  overflow: hidden;
+}
+
+/* Quiets the blueprint grid behind the words */
+.home::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--bg) 45%, transparent 85%);
+  opacity: 0.8;
+}
+
+.home-text {
+  position: relative;
+}
+
+.home-name {
+  max-width: 9em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 5.4vw, 6rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.home-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin: 1rem 0 0;
+  color: var(--accent);
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+  font-weight: 500;
+}
+
+.home-bio {
+  max-width: 33rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+  margin-top: 1.75rem;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--mute);
+  text-underline-offset: 0.35em;
+  transition: color 200ms ease;
+}
+
+.home-link:hover {
+  color: var(--accent);
+}
+
+.home-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 2.25rem 0 0;
+}
+
+.home-facts dt {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+.home-facts dd {
+  margin: 0.1rem 0 0;
+  font-weight: 500;
+}
+
+/* The car waits at the right, nose up the road, and rolls in after the intro */
+.parked-car {
+  position: absolute;
+  top: 48%;
+  right: 2.5vw;
+  width: min(45vw, 80svh, 54rem);
+  aspect-ratio: 560 / 220;
+  transform: translateY(-50%) rotate(-58deg);
+}
+
+.parked-car-body {
+  position: absolute;
+  inset: 0;
+  transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease;
+}
+
+.parked-car img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.parked-car .parked-car-shadow {
+  opacity: 0.5;
+  transform: translate(-1.5%, 5%);
+}
+
+@media (min-width: 1024px) {
+  .home-text {
+    max-width: 58%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .home::before {
+    background: var(--bg);
+  }
+
+  .home {
+    justify-content: flex-start;
+  }
+
+  .parked-car {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-end;
+    width: min(74vw, 30rem);
+    margin: clamp(1.5rem, 7vw, 3.5rem) -1rem clamp(2.25rem, 8vw, 4rem) 0;
+    transform: rotate(-14deg);
+  }
+}
+
+/* Hidden while the intro covers the page, then in one after another */
+.home-reveal {
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--order) * 80ms);
+}
+
+html:not(.intro-done) .home-reveal {
   opacity: 0;
   transform: translateY(16px);
+  transition: none;
 }
 
-html.intro-done #home h2,
-html.intro-done #home p {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.intro-done #home h2 {
-  transition-delay: 120ms;
-}
-
-html.intro-done #home p:last-of-type {
-  transition-delay: 240ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:not(.intro-done) #home h2,
-  html:not(.intro-done) #home p,
-  html.intro-done #home h2,
-  html.intro-done #home p {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+html:not(.intro-done) .parked-car-body {
+  opacity: 0;
+  transform: translateX(-45%);
+  transition: none;
 }
 
 /* ─── Intro ─────────────────────────────────────────────────────────────── */
