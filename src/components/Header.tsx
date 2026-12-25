@@ -16,18 +16,7 @@ import { Monogram } from './Monogram';
 import { ThemeToggle } from './ThemeToggle';
 import { StatusBadge } from './StatusBadge';
 import { useActiveSection } from '../hooks/useActiveSection';
-
-/** The six main sections in order. */
-const NAV_LINKS = [
-  { label: 'Home',       href: '#home' },
-  { label: 'About',      href: '#about' },
-  { label: 'Skills',     href: '#skills' },
-  { label: 'Projects',   href: '#projects' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Contact',    href: '#contact' },
-] as const;
-
-const SECTION_IDS = NAV_LINKS.map((l) => l.href.slice(1));
+import { SECTIONS, SECTION_IDS } from '../lib/sections';
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,13 +54,12 @@ export function Header() {
 
         {/* ── Centre: Nav links (desktop) ─────────────────────────────── */}
         <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
-          {NAV_LINKS.map(({ label, href }) => {
-            const id = href.slice(1);
+          {SECTIONS.map(({ id, label }) => {
             const isActive = activeId === id;
             return (
               <a
-                key={href}
-                href={href}
+                key={id}
+                href={`#${id}`}
                 className={`
                   px-3 py-1.5 rounded text-sm font-medium
                   transition-colors duration-200
@@ -156,13 +144,12 @@ export function Header() {
             <StatusBadge />
           </div>
 
-          {NAV_LINKS.map(({ label, href }) => {
-            const id = href.slice(1);
+          {SECTIONS.map(({ id, label }) => {
             const isActive = activeId === id;
             return (
               <a
-                key={href}
-                href={href}
+                key={id}
+                href={`#${id}`}
                 onClick={closeMenu}
                 className={`
                   px-3 py-2 rounded text-sm font-medium

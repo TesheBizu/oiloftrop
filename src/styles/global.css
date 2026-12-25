@@ -343,3 +343,146 @@ html.intro-done #home p:last-of-type {
   font-size: 0.8rem;
   color: var(--accent);
 }
+
+/* ─── Track map (page) ──────────────────────────────────────────────────── */
+.track-map {
+  position: fixed;
+  z-index: 60;
+  color: var(--text);
+}
+
+.track-map > svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Hidden while the intro runs; the intro lands its circuit exactly here */
+.track-map[data-docked='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The line is there at once; everything around it fades in after it lands */
+.track-map-node,
+.track-map-car,
+.track-map-label {
+  transition: opacity 500ms ease 100ms;
+}
+
+.track-map[data-docked='false'] :is(.track-map-node, .track-map-car, .track-map-label) {
+  opacity: 0;
+  transition: none;
+}
+
+.track-map-base,
+.track-map-lap {
+  fill: none;
+  stroke: var(--track);
+  /* 2.5 screen px. Not vector-effect: that would break the lap's pathLength dash */
+  stroke-width: calc(2.5px * var(--world-h) / var(--map-h));
+  stroke-linejoin: round;
+}
+
+.track-map-base {
+  opacity: 0.32;
+  transition: opacity 900ms ease;
+}
+
+.track-map[data-docked='false'] .track-map-base {
+  opacity: 1;
+  transition: none;
+}
+
+.track-map-node circle:last-child {
+  fill: var(--bg);
+  stroke: var(--track);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  transition: fill 200ms ease;
+}
+
+.track-map-node:hover circle:last-child,
+.track-map-node[aria-current] circle:last-child {
+  fill: var(--track);
+}
+
+.track-map-node:focus-visible {
+  outline: none;
+}
+
+.track-map-node:focus-visible circle:last-child {
+  stroke: var(--text);
+  stroke-width: 4px;
+}
+
+/* Phones: a small progress readout inside the header; the menu does the navigating */
+@media (max-width: 767px) {
+  .track-map {
+    top: 7px;
+    --map-h: 42;
+    left: 60px;
+    pointer-events: none;
+  }
+
+  .track-map > svg {
+    height: calc(var(--map-h) * 1px);
+    width: auto;
+  }
+
+  .track-map-label,
+  .track-map-node {
+    display: none;
+  }
+
+  .track-map-car > g {
+    transform: scale(0.5) translate(-280px, -110px);
+  }
+}
+
+@media (min-width: 768px) {
+  .track-map {
+    --map-h: 112;
+    right: 24px;
+    bottom: 24px;
+    padding: 12px 14px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    transition: background-color 500ms ease, border-color 500ms ease;
+  }
+
+  .track-map[data-docked='false'] {
+    border-color: transparent;
+    background: transparent;
+    transition: none;
+  }
+
+  .track-map > svg {
+    width: auto;
+    height: calc(var(--map-h) * 1px);
+  }
+}
+
+.track-map-label {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ─── Car on the track map ──────────────────────────────────────────────── */
+.mini-car-body {
+  fill: var(--accent);
+  stroke: var(--panel);
+  stroke-width: 6;
+}
+
+.mini-car-dark {
+  fill: #8A94A3;
+  stroke: #8A94A3;
+}
+
+:root[data-theme="day"] .mini-car-dark {
+  fill: #14181F;
+  stroke: #14181F;
+}

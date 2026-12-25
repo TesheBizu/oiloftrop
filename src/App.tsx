@@ -12,6 +12,7 @@ import { Header } from './components/Header';
 import { SectionShell } from './components/SectionShell';
 import { Cursor } from './components/Cursor';
 import { IntroScreen } from './components/IntroScreen';
+import { TrackMap } from './components/TrackMap';
 import { prefersReducedMotion } from './lib/motion';
 
 export function App() {
@@ -50,6 +51,8 @@ export function App() {
           <SectionShell id="experience" heading="Experience" index={5} />
           <SectionShell id="contact"    heading="Contact"    index={6} />
         </main>
+
+        <TrackMap docked={!introPlaying} />
       </div>
     </>
   );
