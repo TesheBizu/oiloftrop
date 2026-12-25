@@ -12,6 +12,7 @@ import { Header } from './components/Header';
 import { About } from './components/About';
 import { Home } from './components/Home';
 import { SectionShell } from './components/SectionShell';
+import { Skills } from './components/Skills';
 import { Cursor } from './components/Cursor';
 import { IntroScreen } from './components/IntroScreen';
 import { TrackMap } from './components/TrackMap';
@@ -42,7 +43,7 @@ export function App() {
         <main>
           <Home />
           <About />
-          <SectionShell id="skills"     heading="Skills"     index={3} />
+          <Skills />
           <SectionShell id="projects"   heading="Projects"   index={4} />
           <SectionShell id="experience" heading="Experience" index={5} />
           <SectionShell id="contact"    heading="Contact"    index={6} />

@@ -36,4 +36,32 @@ export const profile = {
       { when: 'June 2027', what: 'Graduating', detail: 'Expected finish of my degree' },
     ],
   },
+  /** `colour` is the tyre compound that marks the category in both views */
+  skills: [
+    {
+      area: 'Front end', colour: '#FF3B30',
+      tools: ['React', 'Tailwind CSS', 'JavaScript', 'HTML', 'CSS'],
+      proof: 'This website is built with React and Tailwind CSS.',
+    },
+    {
+      area: 'Back end', colour: '#FFC21A',
+      tools: ['C#', '.NET', 'Node.js', 'Express', 'PHP', 'Java'],
+      proof: 'The Book Shopping System runs on C# and .NET.',
+    },
+    {
+      area: 'Databases', colour: '#F4F1E8',
+      tools: ['MySQL', 'SQL Server', 'PostgreSQL', 'MongoDB', 'Firebase'],
+      proof: 'Smart Queue uses Firebase, and the book shop uses SQL Server.',
+    },
+    {
+      area: 'Mobile', colour: '#2FBF5B',
+      tools: ['Flutter', 'Dart', 'Riverpod'],
+      proof: 'Smart Queue is a Flutter app.',
+    },
+    {
+      area: 'Workflow', colour: '#2F8CFF',
+      tools: ['Git', 'GitHub', 'Docker'],
+      proof: 'All my projects are on GitHub.',
+    },
+  ],
 };

@@ -232,7 +232,7 @@ html.custom-cursor-active [contenteditable="true"] {
 
 /* ─── Home ──────────────────────────────────────────────────────────────── */
 .home {
-  position: relative;
+  --quiet-to: 45%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -252,7 +252,7 @@ html.custom-cursor-active [contenteditable="true"] {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, var(--bg) 45%, transparent 85%);
+  background: linear-gradient(90deg, var(--bg) var(--quiet-to, 72%), transparent);
   opacity: 0.8;
 }
 
@@ -494,6 +494,237 @@ html:not(.intro-done) .parked-car-body {
 .timeline-detail {
   color: var(--mute);
   font-size: clamp(1rem, 1.1vw, 1.2rem);
+}
+
+/* ─── Skills ────────────────────────────────────────────────────────────── */
+.skill-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0.25rem 0 1.5rem;
+}
+
+.skill-views button {
+  min-width: 5.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--mute);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.skill-views button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.skill-views button:nth-child(2) {
+  margin-left: -1px;
+  border-radius: 0 6px 6px 0;
+}
+
+.skill-views button:hover {
+  color: var(--accent);
+}
+
+.skill-views button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.skill-views button:disabled {
+  color: var(--mute);
+  cursor: not-allowed;
+}
+
+.skill-views button:focus-visible,
+.skill-tyres-list button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.skill-views p {
+  margin: 0 0 0 1rem;
+  color: var(--mute);
+}
+
+/* A tyre seen from the side, striped in its compound colour */
+.compound {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #59636F 0 26%, #15181C 27% 45%, var(--compound) 46% 56%, #15181C 57%);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.skill-proof {
+  margin: 0;
+  color: var(--mute);
+}
+
+/* Grid view. Wide screens leave the right edge and the sixth cell to the track map */
+.skill-grid {
+  display: grid;
+  gap: 1rem;
+  max-width: 88rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .skill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .skill-grid {
+    padding-right: 8rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .skill-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.skill-grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  transition: border-color 200ms ease;
+}
+
+.skill-grid > li:hover {
+  border-color: var(--mute);
+}
+
+.skill-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-chips li {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  font-weight: 500;
+}
+
+.skill-grid .skill-proof {
+  margin-top: auto;
+  font-size: 0.9375rem;
+}
+
+/* 3D view */
+.skill-tyres {
+  display: grid;
+  gap: 1rem 3rem;
+  max-width: 88rem;
+}
+
+.skill-tyres-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-tyres-list li {
+  border-top: 1px solid var(--line);
+}
+
+.skill-tyres-list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.skill-tyres-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 52px;
+  color: var(--mute);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.skill-tyres-list button:hover,
+.skill-tyres-list button[aria-expanded='true'] {
+  color: var(--text);
+}
+
+.skill-tyres-detail {
+  padding: 0 0 1rem 2.3rem;
+}
+
+.skill-tyres-detail p {
+  margin: 0 0 0.25rem;
+}
+
+.skill-tyres-stage > p {
+  margin: 0;
+  color: var(--mute);
+  text-align: center;
+}
+
+.skill-tyres-canvas {
+  height: clamp(24rem, 66svh, 40rem);
+  /* Tyres drop in from above, so soften the edge they appear at */
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+
+.skill-tyres-canvas canvas {
+  display: block;
+  /* Sideways drags spin a tyre, up and down still scrolls the page */
+  touch-action: pan-y;
+}
+
+@media (min-width: 900px) {
+  .skill-tyres {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+
+  /* The stack stands beside the heading too */
+  .skill-tyres-stage {
+    margin-top: -11rem;
+  }
+
+  .skill-tyres-canvas {
+    height: clamp(30rem, 82svh, 52rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .skill-tyres-stage {
+    order: -1;
+  }
 }
 
 /* ─── Intro ─────────────────────────────────────────────────────────────── */
