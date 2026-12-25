@@ -4,27 +4,18 @@
  * Content for the "Pit Wall" intro sequence.
  */
 
-export const greetings: string[] = [
-  'ሰላም',
-  'Bonjour',
-  'Hola',
-  'Hello',
-];
+/** Team radio before the start, one call at a time */
+export const radioCalls: string[] = ['Radio check', 'Loud and clear', 'Go, go, go'];
+
+/** Leads into the name */
+export const hello = 'ሰላም, I’m';
 
 export const name = 'Teshome';
 export const roleLine = 'Fullstack Developer, Ethiopia';
 
-/** Status line phrases shown during pre-launch */
-export const statusPhrases = [
-  'Initializing',
-  'Warming tires',
-  'Track ready',
-  'Go',
-] as const;
-
 export const introContent = {
-  greetings,
+  radioCalls,
+  hello,
   name,
   roleLine,
-  statusPhrases,
 };

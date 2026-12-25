@@ -1,9 +1,9 @@
 /**
  * lib/introTrack.ts
  *
- * Canada circuit fitting with bottom-band reservation, DRIFT BOX containment,
- * numerical C-shaped drift solver (5–6 Lc, 90–110° + 12° flick) with fallbacks,
- * 48°->28° pose, and continuous 4-tire rubber-stamp marks.
+ * Fits the Canada circuit to the screen, finds a drift that ends under the name
+ * without leaving the screen, and builds the page's track map from the same
+ * geometry. How the car moves along all this lives in lib/introDrive.ts.
  */
 
 import { CIRCUIT_ASPECT, CIRCUIT_POINTS, CIRCUIT_START_INDEX } from './circuit';
@@ -13,13 +13,11 @@ export const LC = 2.4 * W; // Car length = 2.4 * W (76.8 wu)
 export const CAR_WIDTH = 0.96 * W; // Car width = 0.96 * W (30.72 wu)
 export const WORLD_W = 1000;
 export const WORLD_H = 500;
-export const CAR_SCALE = LC / 120;
-export const CAR_OX = -60;
-export const CAR_OY = -24;
-export const REAR_AXLE_DIST = (31 / 120) * LC;
-export const FRONT_AXLE_DIST = (29.5 / 120) * LC;
-export const REAR_HALF_TRACK = (19 / 48) * CAR_WIDTH;
-export const FRONT_HALF_TRACK = (17 / 48) * CAR_WIDTH;
+// Axle and wheel positions of the car in lib/carArt.ts
+export const REAR_AXLE_DIST = (188 / 560) * LC;
+export const FRONT_AXLE_DIST = (168 / 560) * LC;
+export const REAR_HALF_TRACK = (80 / 560) * LC;
+export const FRONT_HALF_TRACK = (82 / 560) * LC;
 export const BOTTOM_SAFE_PX = 56;
 
 export interface ScreenBox {
@@ -76,30 +74,9 @@ export interface DriftSolution {
   solver: SolverInfo;
 }
 
-export interface TireStamp {
-  x: number;
-  y: number;
-  radius: number;
-  alpha: number;
-  tau: number;
-}
-
-export interface FourTireMarks {
-  brakeLeft: [number, number][];
-  brakeRight: [number, number][];
-  rearLeft: TireStamp[];
-  rearRight: TireStamp[];
-  frontLeft: TireStamp[];
-  frontRight: TireStamp[];
-  rearLeftLen: number;
-  rearRightLen: number;
-  marksBboxWorld: WorldBounds;
-}
-
 export interface CircuitFitResult {
-  trackPathD: string;
-  exitArcPathD: string;
-  slidePathD: string;
+  /** Curve from the start line into the drift, start and end included */
+  exitArcPts: [number, number][];
   sfX: number;
   sfY: number;
   sfAngleDeg: number;
@@ -107,7 +84,7 @@ export interface CircuitFitResult {
   cx: number;
   cy: number;
   isPortrait: boolean;
-  chosenRotation: 0 | 90 | 180 | 270;
+  chosenRotation: TrackRotation;
   chosenDirection: 1 | -1;
   clearancePx: number;
   sfBottomFrac: number;
@@ -196,7 +173,7 @@ export function computeDriftBoxScreen(
   };
 }
 
-function rotateNormPt(nx: number, ny: number, rot: 0 | 90 | 180 | 270): [number, number] {
+function rotateNormPt(nx: number, ny: number, rot: TrackRotation): [number, number] {
   const A = CIRCUIT_ASPECT;
   switch (rot) {
     case 0: return [nx, ny];
@@ -204,6 +181,86 @@ function rotateNormPt(nx: number, ny: number, rot: 0 | 90 | 180 | 270): [number,
     case 180: return [A - nx, 1 - ny];
     case 270: return [ny, A - nx];
   }
+}
+
+/**
+ * The traced centre line with its jitter and sharpest kinks rounded off, so the
+ * car can flow through every corner. The intro and the track map share it.
+ */
+const CIRCUIT: [number, number][] = (() => {
+  const SIGMA = 20;
+  const reach = SIGMA * 3;
+  const n = CIRCUIT_POINTS.length;
+  return CIRCUIT_POINTS.map((_, i) => {
+    let x = 0, y = 0, total = 0;
+    for (let k = -reach; k <= reach; k++) {
+      const w = Math.exp(-(k * k) / (2 * SIGMA * SIGMA));
+      const p = CIRCUIT_POINTS[(i + k + n) % n];
+      x += p[0] * w;
+      y += p[1] * w;
+      total += w;
+    }
+    return [x / total, y / total];
+  });
+})();
+
+export type TrackRotation = 0 | 90 | 180 | 270;
+
+/** Place the circuit, turned by `rot`, inside the 1000 x 500 world box. */
+function layoutCircuit(rot: TrackRotation): { pts: [number, number][]; bounds: WorldBounds } {
+  const upright = rot === 0 || rot === 180;
+  const rw = upright ? CIRCUIT_ASPECT : 1;
+  const rh = upright ? 1 : CIRCUIT_ASPECT;
+  const marginX = 50, marginY = 36;
+  const scale = Math.min((WORLD_W - 2 * marginX) / rw, (WORLD_H - 2 * marginY) / rh);
+  const ox = (WORLD_W - rw * scale) / 2;
+  const oy = (WORLD_H - rh * scale) / 2;
+  return {
+    pts: CIRCUIT.map(([nx, ny]) => {
+      const [rx, ry] = rotateNormPt(nx, ny, rot);
+      return [ox + rx * scale, oy + ry * scale];
+    }),
+    bounds: { x: ox - W, y: oy - W, w: rw * scale + 2 * W, h: rh * scale + 2 * W },
+  };
+}
+
+/** Reorder circuit points so they run from the start line in driving direction. */
+function orderFromStart(pts: [number, number][], dir: 1 | -1): [number, number][] {
+  const n = pts.length;
+  return pts.map((_, k) => pts[(((CIRCUIT_START_INDEX + dir * k) % n) + n) % n]);
+}
+
+function closedPathD(pts: [number, number][]): string {
+  return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(2)},${y.toFixed(2)}`).join(' ') + ' Z';
+}
+
+/** The circuit as the page's track map draws it: same world box as the intro. */
+export function buildTrackMap(rot: TrackRotation, dir: 1 | -1) {
+  const { pts, bounds } = layoutCircuit(rot);
+  const ordered = orderFromStart(pts, dir);
+
+  const cum = [0];
+  for (let i = 1; i <= ordered.length; i++) {
+    const a = ordered[i - 1], b = ordered[i % ordered.length];
+    cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const total = cum[ordered.length];
+
+  /** Position and heading at a fraction (0 to 1) of the lap. */
+  function pointAt(frac: number): { x: number; y: number; angleDeg: number } {
+    const target = clamp(frac, 0, 1) * total;
+    let i = 1;
+    while (i < ordered.length && cum[i] < target) i++;
+    const a = ordered[i - 1], b = ordered[i % ordered.length];
+    const f = (target - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
+    return {
+      x: lerp(a[0], b[0], f),
+      y: lerp(a[1], b[1], f),
+      angleDeg: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI,
+    };
+  }
+
+  return { pathD: closedPathD(ordered), bounds, pointAt };
 }
 
 function segIntersect(
@@ -339,7 +396,6 @@ export function evaluateDriftV3(
 ): {
   distFrac: number;
   betaDeg: number;
-  wobbleDeg: number;
   slipNorm: number;
 } {
   const tau = clamp(tauRaw, 0, 1);
@@ -354,16 +410,9 @@ export function evaluateDriftV3(
     betaMag = lerp(40, 28, smootherstep((tau - 0.60) / 0.40));
   }
 
-  let wobbleDeg = 0;
-  if (tau >= 0.60) {
-    const dt = tau - 0.60;
-    wobbleDeg = 3.0 * Math.exp(-7.5 * dt) * Math.sin(2 * Math.PI * 12 * dt);
-  }
-
   return {
     distFrac,
     betaDeg: turnDir * betaMag,
-    wobbleDeg,
     slipNorm: clamp(betaMag / 48, 0, 1),
   };
 }
@@ -385,7 +434,7 @@ function solveDriftForCircuit(
   lenScale: number,
   circuitShrinkPct: number,
   fallbackUsed: string,
-): { drift: DriftSolution; exitArcPathD: string; slidePathD: string; fullyContained: boolean } {
+): { drift: DriftSolution; exitArcPts: [number, number][]; fullyContained: boolean } {
   const nameW = Math.max(120, nameBox.right - nameBox.left);
   const targetLeftSX = nameBox.left + 0.50 * nameW;
   const targetRightSX = nameBox.left + 0.70 * nameW;
@@ -406,7 +455,7 @@ function solveDriftForCircuit(
   let bestScore = -Infinity;
   let bestContained = false;
   let bestDrift: DriftSolution | null = null;
-  let bestExitD = '';
+  let bestExit: [number, number][] = [];
 
   const sfRad = (sfAngleDeg * Math.PI) / 180;
 
@@ -446,6 +495,16 @@ function solveDriftForCircuit(
             const clearSkip = vh - BOTTOM_SAFE_PX - endSY;
             const minClear = Math.min(clearRole, clearSkip);
 
+            const contained = maxOverflow <= 1 && minClear >= 1.5 * LC * z;
+            const scoreUncrossed =
+              (contained ? 50000 : -maxOverflow * 200) +
+              (inBandX ? 6000 : -distBandX * 30) +
+              (minClear >= 1.5 * LC * z ? 3000 : (minClear - 1.5 * LC * z) * 40) -
+              Math.abs(endSY - targetMidSY) * 6 -
+              Math.max(0, lowestSY - driftBox.bottom) * 50;
+            // Counting crossings is the slow part, and it can only lower the score
+            if (scoreUncrossed <= bestScore) continue;
+
             let crossings = 0;
             for (let i = 0; i < slide.samples.length - 4; i += 4) {
               const a = slide.samples[i];
@@ -458,15 +517,7 @@ function solveDriftForCircuit(
                 }
               }
             }
-
-            const contained = maxOverflow <= 1 && minClear >= 1.5 * LC * z;
-            const score =
-              (contained ? 50000 : -maxOverflow * 200) +
-              (inBandX ? 6000 : -distBandX * 30) +
-              (minClear >= 1.5 * LC * z ? 3000 : (minClear - 1.5 * LC * z) * 40) -
-              crossings * 2000 -
-              Math.abs(endSY - targetMidSY) * 6 -
-              Math.max(0, lowestSY - driftBox.bottom) * 50;
+            const score = scoreUncrossed - crossings * 2000;
 
             if (score > bestScore) {
               bestScore = score;
@@ -492,7 +543,14 @@ function solveDriftForCircuit(
               const c1y = sfY + Math.sin(sfRad) * handle;
               const c2x = ex - Math.cos(eRad) * handle;
               const c2y = ey - Math.sin(eRad) * handle;
-              bestExitD = `M ${sfX.toFixed(2)},${sfY.toFixed(2)} C ${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${ex.toFixed(2)},${ey.toFixed(2)}`;
+bestExit = Array.from({ length: 49 }, (_, i): [number, number] => {
+                const u = i / 48, v = 1 - u;
+                const b0 = v * v * v, b1 = 3 * v * v * u, b2 = 3 * v * u * u, b3 = u * u * u;
+                return [
+                  b0 * sfX + b1 * c1x + b2 * c2x + b3 * ex,
+                  b0 * sfY + b1 * c1y + b2 * c2y + b3 * ey,
+                ];
+              });
             }
           }
         }
@@ -501,11 +559,7 @@ function solveDriftForCircuit(
   }
 
   const d = bestDrift!;
-  const slidePathD = d.samples
-    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)},${pt.y.toFixed(2)}`)
-    .join(' ');
-
-  return { drift: d, exitArcPathD: bestExitD, slidePathD, fullyContained: bestContained };
+  return { drift: d, exitArcPts: bestExit, fullyContained: bestContained };
 }
 
 export function selectBestCircuitOrientation(
@@ -515,7 +569,6 @@ export function selectBestCircuitOrientation(
   nameOnlyBox: ScreenBox | null,
 ): CircuitFitResult {
   const isPortrait = isPortraitViewport(vw, vh);
-  const A = CIRCUIT_ASPECT;
 
   const fallbackRoleBox: ScreenBox = isPortrait
     ? { left: vw * 0.08, top: vh * 0.10, right: vw * 0.92, bottom: vh * 0.34 }
@@ -523,31 +576,19 @@ export function selectBestCircuitOrientation(
   const infield = nameRoleBox ?? fallbackRoleBox;
   const nameBox = nameOnlyBox ?? infield;
 
-  const rotations: (0 | 90 | 180 | 270)[] = isPortrait ? [0] : [0, 90, 180, 270];
+  const rotations: TrackRotation[] = isPortrait ? [0] : [0, 90, 180, 270];
   const directions: (1 | -1)[] = [1, -1];
 
   // Pick best rotation & direction first
   let bestScore = -Infinity;
-  let bestRot: 0 | 90 | 180 | 270 = isPortrait ? 0 : 90;
+  let bestRot: TrackRotation = isPortrait ? 0 : 90;
   let bestDir: 1 | -1 = 1;
   let bestRotPts: [number, number][] = [];
   let bestBounds: WorldBounds = { x: 0, y: 0, w: 900, h: 460 };
   let bestSfX = 0, bestSfY = 0, bestSfAng = 0, bestClear = 0, bestSfBot = 0;
 
   for (const rot of rotations) {
-    const rw = rot === 0 || rot === 180 ? A : 1;
-    const rh = rot === 0 || rot === 180 ? 1 : A;
-    const marginX = 50, marginY = 36;
-    const scaleW = Math.min((WORLD_W - 2 * marginX) / rw, (WORLD_H - 2 * marginY) / rh);
-    const ox = (WORLD_W - rw * scaleW) / 2;
-    const oy = (WORLD_H - rh * scaleW) / 2;
-
-    const rotPts: [number, number][] = CIRCUIT_POINTS.map(([nx, ny]) => {
-      const [rx, ry] = rotateNormPt(nx, ny, rot);
-      return [ox + rx * scaleW, oy + ry * scaleW];
-    });
-
-    const bounds: WorldBounds = { x: ox - W, y: oy - W, w: rw * scaleW + 2 * W, h: rh * scaleW + 2 * W };
+    const { pts: rotPts, bounds } = layoutCircuit(rot);
     const cx = bounds.x + bounds.w / 2;
     const cy = bounds.y + bounds.h / 2;
     const z = fitScaleForBounds(vw, vh, bounds, isPortrait, 0);
@@ -585,12 +626,7 @@ export function selectBestCircuitOrientation(
     }
   }
 
-  const ordered: [number, number][] = [];
-  const nPts = bestRotPts.length;
-  for (let k = 0; k < nPts; k++) {
-    ordered.push(bestRotPts[((CIRCUIT_START_INDEX + bestDir * k) % nPts + nPts) % nPts]);
-  }
-  const trackPathD = ordered.map(([x, y], idx) => `${idx === 0 ? 'M' : 'L'} ${x.toFixed(2)},${y.toFixed(2)}`).join(' ') + ' Z';
+  const ordered = orderFromStart(bestRotPts, bestDir);
 
   // Run solver with exact fallback order:
   // 1) nominal (lenScale=1.0, shrink=0%)
@@ -637,9 +673,7 @@ export function selectBestCircuitOrientation(
   }
 
   return {
-    trackPathD,
-    exitArcPathD: finalSolved!.exitArcPathD,
-    slidePathD: finalSolved!.slidePathD,
+    exitArcPts: finalSolved!.exitArcPts,
     sfX: bestSfX,
     sfY: bestSfY,
     sfAngleDeg: bestSfAng,
@@ -657,123 +691,5 @@ export function selectBestCircuitOrientation(
     stripWidthMult,
     drift: finalSolved!.drift,
     worldPts: ordered,
-  };
-}
-
-function hash01(i: number, seed: number): number {
-  const x = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-export function buildAllFourTireMarks(
-  exitArcEl: SVGPathElement,
-  drift: DriftSolution,
-): FourTireMarks {
-  const brakeLeft: [number, number][] = [];
-  const brakeRight: [number, number][] = [];
-  const arcLen = exitArcEl.getTotalLength();
-  const brakeStart = Math.max(0, arcLen - 0.8 * LC);
-  for (let i = 0; i <= 16; i++) {
-    const d = lerp(brakeStart, arcLen, i / 16);
-    const p = exitArcEl.getPointAtLength(d);
-    const p1 = exitArcEl.getPointAtLength(Math.max(0, d - 1));
-    const p2 = exitArcEl.getPointAtLength(Math.min(arcLen, d + 1));
-    const rad = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-    const cos = Math.cos(rad), sin = Math.sin(rad);
-    brakeLeft.push([p.x - REAR_AXLE_DIST * cos + REAR_HALF_TRACK * sin, p.y - REAR_AXLE_DIST * sin - REAR_HALF_TRACK * cos]);
-    brakeRight.push([p.x - REAR_AXLE_DIST * cos - REAR_HALF_TRACK * sin, p.y - REAR_AXLE_DIST * sin + REAR_HALF_TRACK * cos]);
-  }
-
-  const DENSE = 240;
-  type WheelPt = { x: number; y: number; tau: number; slipNorm: number };
-  const rlDense: WheelPt[] = [];
-  const rrDense: WheelPt[] = [];
-  const flDense: WheelPt[] = [];
-  const frDense: WheelPt[] = [];
-
-  for (let i = 0; i <= DENSE; i++) {
-    const tau = i / DENSE;
-    const { distFrac, betaDeg, slipNorm } = evaluateDriftV3(tau, drift.turnDir);
-    const pt = sampleSlide(drift, distFrac);
-    const rad = ((pt.angleDeg + betaDeg) * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
-
-    rlDense.push({ x: pt.x - REAR_AXLE_DIST * cos + REAR_HALF_TRACK * sin, y: pt.y - REAR_AXLE_DIST * sin - REAR_HALF_TRACK * cos, tau, slipNorm });
-    rrDense.push({ x: pt.x - REAR_AXLE_DIST * cos - REAR_HALF_TRACK * sin, y: pt.y - REAR_AXLE_DIST * sin + REAR_HALF_TRACK * cos, tau, slipNorm });
-    flDense.push({ x: pt.x + FRONT_AXLE_DIST * cos + FRONT_HALF_TRACK * sin, y: pt.y + FRONT_AXLE_DIST * sin - FRONT_HALF_TRACK * cos, tau, slipNorm });
-    frDense.push({ x: pt.x + FRONT_AXLE_DIST * cos - FRONT_HALF_TRACK * sin, y: pt.y + FRONT_AXLE_DIST * sin + FRONT_HALF_TRACK * cos, tau, slipNorm });
-  }
-
-  const spacing = 0.04 * LC;
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-
-  function resampleTire(pts: WheelPt[], isFront: boolean): { stamps: TireStamp[]; len: number } {
-    const cum = [0];
-    for (let i = 1; i < pts.length; i++) {
-      cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-    }
-    const total = cum[cum.length - 1];
-    const nStamps = Math.max(12, Math.round(total / spacing));
-    const stamps: TireStamp[] = [];
-    let j = 0;
-
-    for (let k = 0; k <= nStamps; k++) {
-      const targetS = (k / nStamps) * total;
-      while (j < cum.length - 2 && cum[j + 1] < targetS) j++;
-      const seg = cum[j + 1] - cum[j];
-      const f = seg > 0 ? (targetS - cum[j]) / seg : 0;
-      const a = pts[j], b = pts[j + 1];
-      const x = lerp(a.x, b.x, f);
-      const y = lerp(a.y, b.y, f);
-      const tau = lerp(a.tau, b.tau, f);
-      const slipNorm = lerp(a.slipNorm, b.slipNorm, f);
-      const u = k / nStamps;
-
-      if (isFront && tau < 0.30) continue;
-
-      const rearAlpha = Math.min(0.92, 0.20 + 0.70 * slipNorm);
-      let width = isFront
-        ? lerp(0.04, 0.06, Math.sin(Math.PI * u)) * LC
-        : (u < 0.45 ? lerp(0.07, 0.11, u / 0.45) : lerp(0.11, 0.08, (u - 0.45) / 0.55)) * LC;
-
-      width *= 1 + 0.06 * Math.sin(u * Math.PI * 10);
-      let alpha = isFront ? rearAlpha * 0.45 : rearAlpha;
-
-      if (targetS < 0.15 * LC) alpha = Math.min(0.95, alpha * 1.25);
-      const rem = total - targetS;
-      if (rem < 0.25 * LC) {
-        const sf = rem / (0.25 * LC);
-        width *= lerp(1.25, 1.0, sf);
-        alpha *= sf;
-      }
-
-      alpha *= 0.9 + 0.1 * hash01(k, isFront ? 3.1 : 1.7);
-      const radius = width * 0.5;
-      minX = Math.min(minX, x - radius);
-      minY = Math.min(minY, y - radius);
-      maxX = Math.max(maxX, x + radius);
-      maxY = Math.max(maxY, y + radius);
-      stamps.push({ x, y, radius, alpha, tau });
-    }
-
-    return { stamps, len: total };
-  }
-
-  const rl = resampleTire(rlDense, false);
-  const rr = resampleTire(rrDense, false);
-  const fl = resampleTire(flDense, true);
-  const fr = resampleTire(frDense, true);
-
-  return {
-    brakeLeft,
-    brakeRight,
-    rearLeft: rl.stamps,
-    rearRight: rr.stamps,
-    frontLeft: fl.stamps,
-    frontRight: fr.stamps,
-    rearLeftLen: rl.len,
-    rearRightLen: rr.len,
-    marksBboxWorld: { x: minX, y: minY, w: maxX - minX, h: maxY - minY },
   };
 }

@@ -1,226 +1,84 @@
 /**
  * hooks/useIntroClock.ts
  *
- * Single Master Clock for the "Pit Wall" IntroScreen sequence – v6.
- *
- * Changes vs v5:
- *  - New T constants reflecting the Part 4 timeline (~12 s total).
- *  - greet1–greet4 timing constants, dock, floods, statusline, lights, launch,
- *    lap, pit, camera, name, role, glint, hint, interact, out, done.
- *  - getStage() updated to include 'greet' stage.
- *  - EXIT_BASE 11.20, EXIT_CAP 15.20 as specified.
- *  - Everything else preserved: frame delta cap, tab visibility, lapDistFrac,
- *    smootherstep, easeOut, easeIn, progress, linearProgress, etc.
+ * Single master clock for the "Pit Wall" IntroScreen sequence, plus the timing
+ * constants (T) and easing helpers that every intro layer reads.
+ * Frame deltas are capped and hidden-tab time is skipped, so the car never jumps.
  */
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 
-export type IntroStage =
-  | 'greet'
-  | 'dock'
-  | 'floods'
-  | 'launch'
-  | 'lap'
-  | 'exitArc'
-  | 'drift'
-  | 'reveal'
-  | 'name'
-  | 'role'
-  | 'glint'
-  | 'showcase'
-  | 'out'
-  | 'done';
+export type IntroStage = 'radio' | 'grid' | 'lap' | 'drift' | 'name' | 'exit' | 'done';
 
-/** All timing constants in one object — Part 2 timeline (~15.8 s) */
+/** Every cue of the intro, in seconds. Neighbouring moves overlap on purpose. */
 export const T = {
-  TOTAL: 15.80,
+  // Team radio: Radio check, Loud and clear, Go go go
+  CALL_FIRST: 0.10,
+  CALL_EVERY: 0.62,
+  CALL_IN:    0.50,
+  CALL_OUT:   0.40,
 
-  // ── Greetings (enter 0.35, still 0.55, exit 0.25, overlap 0.15) ──
-  GREET1_START:  0.10,
-  GREET1_END:    1.35,  // ሰላም
-  GREET2_START:  1.10,
-  GREET2_END:    2.35,  // Bonjour
-  GREET3_START:  2.10,
-  GREET3_END:    3.35,  // Hola
-  GREET4_START:  3.10,
-  GREET4_END:    4.10,  // Hello (held until dock)
+  // The car comes out of the dark as the last call fades
+  WORLD_START: 1.75,
+  WORLD_END:   2.40,
 
-  GREET_LETTER_STAGGER_IN:  0.038,
-  GREET_ENTER_DUR:          0.35,
-  GREET_STILL_DUR:          0.55,
-  GREET_LETTER_STAGGER_OUT: 0.025,
-  GREET_EXIT_DUR:           0.25,
-  GREET_OVERLAP:            0.15,
+  // Launch, one lap, drift to a stop
+  LAUNCH:      2.20,
+  DRIFT_START: 5.20,
+  DRIFT_END: 6.20,
 
-  // ── Docking ───────────────────────────────────────────────
-  DOCK_START:    4.10,
-  DOCK_END:      4.70,
+  // The camera eases back as the car gathers speed, then out to the full circuit
+  CAM_RUN_END:    3.45,
+  CAM_PULL_START: 4.50,
+  CAM_PULL_END:   6.30,
 
-  // ── World fade-in ─────────────────────────────────────────
-  WORLD_FADE_IN_START: 4.40,
-  WORLD_FADE_IN_END:   4.90,
+  // Track, car and tyre marks dissolve together while the name lights up
+  WORLD_FADE_START: 6.10,
+  WORLD_FADE_END:   6.80,
+  NAME_START:       5.95,
+  NAME_END:         7.05,
+  HELLO_START:      5.75,
+  HELLO_END:        6.40,
+  ROLE_START:       6.65,
+  ROLE_END:         7.25,
 
-  // ── Floodlights ───────────────────────────────────────────
-  FLOODS_START:   4.30,
-  FLOODS_END:     5.00,
-  FLOODS_SETTLE:  8.70,
-  FLOODS_OUT:     10.00,
-
-  // ── Status line ───────────────────────────────────────────
-  STATUS_START:      4.60,
-  STATUS_PHRASE_0:   4.60,  // Initializing
-  STATUS_PHRASE_1:   4.90,  // Warming tires
-  STATUS_PHRASE_2:   5.20,  // Track ready
-  STATUS_PHRASE_3:   5.40,  // Go
-  STATUS_FADE_START: 5.90,
-  STATUS_FADE_END:   6.30,
-
-  // ── Launch ────────────────────────────────────────────────
-  LAUNCH: 5.40,
-
-  // ── Car lap on Canada circuit (3.2 s) ─────────────────────
-  LAP_START: 5.40,
-  LAP_END:   8.60,
-
-  // ── Exit arc (into drift entry) ───────────────────────────
-  EXIT_ARC_START: 8.60,
-  EXIT_ARC_END:   9.00,
-
-  // ── Drift stop under name (1.0 s) ─────────────────────────
-  DRIFT_START: 9.00,
-  DRIFT_END:   10.00,
-
-  // ── Camera pull-back ──────────────────────────────────────
-  CAM_PULL_START: 8.70,
-  CAM_PULL_END:   10.00,
-
-  // ── Reveal beat (full circuit at full glow) ───────────────
-  REVEAL_START: 10.00,
-  REVEAL_END:   10.50,
-
-  // ── Track line dim & fade ─────────────────────────────────
-  LINE_DIM_START:  10.50,
-  LINE_DIM_END:    10.90, // dims to 35%
-  LINE_FADE_START: 10.90,
-  LINE_FADE_END:   11.90, // fades to 0
-
-  // ── Name / role / glint ───────────────────────────────────
-  NAME_START:  10.80,
-  NAME_END:    12.00,
-  ROLE_START:  11.70,
-  ROLE_END:    12.40,
-  GLINT_START: 12.00,
-  GLINT_END:   12.60,
-
-  // ── Final hold / watch-only showcase (2.4 s) ──────────────
-  SHOWCASE_START:       12.60,
-  SHOWCASE_END:         15.00,
-  SHOWCASE_GLINT_START: 13.40,
-  SHOWCASE_GLINT_END:   14.00,
-
-  // ── Fixed exit ────────────────────────────────────────────
-  EXIT_BASE:     15.00,
-  EXIT_DURATION:  0.80,
-
-  // ── Shockwave ─────────────────────────────────────────────
-  SHOCK_DURATION: 0.90,
-
-  // ── Color field stage transitions ─────────────────────────
-  AMBER_WASH_START:  5.40,
-  AMBER_WASH_END:    6.30,
-  COLOR_SETTLE_END:  10.00,
-  COLOR_FADE_START:  12.60,
-  COLOR_FADE_END:    15.00,
-
-  // ── Smoke particle lifetime ───────────────────────────────
-  SMOKE_LIFETIME: 1.00,
-
-  // ── Camera zoom multipliers ───────────────────────────────
-  CAM_ZOOM_FOLLOW_DESKTOP: 4.5,
-  CAM_ZOOM_FOLLOW_MOBILE:  4.0,
-  CAM_ZOOM_FIT:            1.0,
+  // The scene clears and the circuit glides onto the page's track map
+  EXIT_START:    7.50,
+  EXIT_DURATION: 1.00,
+  /** Skipped before the full circuit was in view: a plain fade */
+  QUICK_EXIT_DURATION: 0.45,
 } as const;
 
-// ─── Easing helpers ────────────────────────────────────────────────────────────
+// ─── Easing ──────────────────────────────────────────────────────────────────
 
-/** smootherstep: C2-continuous 0→1, Perlin / Ken Perlin variant */
+export function clamp01(x: number): number {
+  return x < 0 ? 0 : x > 1 ? 1 : x;
+}
+
+/** 0 to 1 with zero velocity and acceleration at both ends, for things that travel */
 export function smootherstep(x: number): number {
-  const t = Math.max(0, Math.min(1, x));
+  const t = clamp01(x);
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-/** Classic cubic ease-out */
-export function easeOut(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
+/** 0 to 1 that starts at once and settles softly, for things that appear */
+export function settle(x: number): number {
+  return 1 - Math.pow(1 - clamp01(x), 4);
 }
 
-/** Classic cubic ease-in */
-export function easeIn(t: number): number {
-  return t * t * t;
+/** Linear 0 to 1 between two times */
+export function span(tSec: number, start: number, end: number): number {
+  return clamp01((tSec - start) / (end - start));
 }
 
-/** Returns normalised progress in [0, 1] with cubic ease-out */
-export function progress(tSec: number, startSec: number, endSec: number): number {
-  if (tSec <= startSec) return 0;
-  if (tSec >= endSec)   return 1;
-  return easeOut((tSec - startSec) / (endSec - startSec));
-}
-
-/** Linear progress in [0, 1] without easing */
-export function linearProgress(tSec: number, startSec: number, endSec: number): number {
-  if (tSec <= startSec) return 0;
-  if (tSec >= endSec)   return 1;
-  return (tSec - startSec) / (endSec - startSec);
-}
-
-// ─── C2 speed profile for the lap (built once at module load) ─────────────────
-
-/** Normalised lap speed as a function of tau ∈ [0,1]. */
-function lapSpeedNorm(tau: number): number {
-  const up   = smootherstep(tau / 0.12);
-  const down = smootherstep((tau - 0.92) / 0.08);
-  return up * (1 - down);
-}
-
-const LAP_N = 1000;
-const _lapTable = (() => {
-  const dt = 1 / LAP_N;
-  const t  = new Float64Array(LAP_N + 1);
-  let cum = 0;
-  for (let i = 0; i < LAP_N; i++) {
-    t[i] = cum;
-    cum += lapSpeedNorm(i / LAP_N) * dt;
-  }
-  t[LAP_N] = cum;
-  const total = cum;
-  if (total > 0) for (let i = 0; i <= LAP_N; i++) t[i] /= total;
-  return t;
-})();
-
-/** Maps normalised lap time tau ∈ [0,1] → track distance fraction ∈ [0,1]. */
-export function lapDistFrac(tau: number): number {
-  const idx = Math.max(0, Math.min(tau * LAP_N, LAP_N));
-  const lo  = Math.floor(idx);
-  const hi  = Math.min(lo + 1, LAP_N);
-  const t   = idx - lo;
-  return _lapTable[lo] + (_lapTable[hi] - _lapTable[lo]) * t;
-}
-
-/** Returns dominant stage at time t (exitStart defaults to EXIT_BASE for
- *  static tooling; IntroScreen always passes its live exitStartRef). */
-export function getStage(tSec: number, exitStart: number = T.EXIT_BASE): IntroStage {
+export function getStage(tSec: number, exitStart: number = T.EXIT_START): IntroStage {
   if (tSec >= exitStart + T.EXIT_DURATION) return 'done';
-  if (tSec >= exitStart)             return 'out';
-  if (tSec >= T.SHOWCASE_START)      return 'showcase';
-  if (tSec >= T.GLINT_START)         return 'glint';
-  if (tSec >= T.ROLE_START)          return 'role';
-  if (tSec >= T.NAME_START)          return 'name';
-  if (tSec >= T.REVEAL_START)        return 'reveal';
-  if (tSec >= T.DRIFT_START)         return 'drift';
-  if (tSec >= T.EXIT_ARC_START)      return 'exitArc';
-  if (tSec >= T.LAP_START)           return 'lap';
-  if (tSec >= T.DOCK_START)          return 'dock';
-  return 'greet';
+  if (tSec >= exitStart)     return 'exit';
+  if (tSec >= T.NAME_START)  return 'name';
+  if (tSec >= T.DRIFT_START) return 'drift';
+  if (tSec >= T.LAUNCH)      return 'lap';
+  if (tSec >= T.WORLD_START) return 'grid';
+  return 'radio';
 }
 
 export interface DebugInfo {
@@ -230,24 +88,20 @@ export interface DebugInfo {
 
 export interface DebugParams {
   frozenT:    number | null;
-  frozenExit: number | null;
   debugMode:  boolean;
 }
 
 export function getDebugParams(): DebugParams {
   if (!import.meta.env.DEV || typeof window === 'undefined') {
-    return { frozenT: null, frozenExit: null, debugMode: false };
+    return { frozenT: null, debugMode: false };
   }
   const params = new URLSearchParams(window.location.search);
 
   const introT    = params.get('introT');
   const frozenT   = introT    !== null && !isNaN(Number(introT))    ? Number(introT)    : null;
 
-  const introExit = params.get('introExit');
-  const frozenExit = introExit !== null && !isNaN(Number(introExit)) ? Number(introExit) : null;
-
-  const debugMode = params.get('introDebug') === '1' || frozenT !== null || frozenExit !== null;
-  return { frozenT, frozenExit, debugMode };
+  const debugMode = params.get('introDebug') === '1' || frozenT !== null;
+  return { frozenT, debugMode };
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -330,7 +184,7 @@ export function useIntroClock({
       // Check done
       const done = checkDoneRef.current
         ? checkDoneRef.current(tSec)
-        : tSec >= T.EXIT_BASE + T.EXIT_DURATION;
+        : tSec >= T.EXIT_START + T.EXIT_DURATION;
 
       if (!done) {
         rafIdRef.current = requestAnimationFrame(loop);
