@@ -973,6 +973,109 @@ html:not(.intro-done) .parked-car-body {
   }
 }
 
+/* ─── Contact ───────────────────────────────────────────────────────────── */
+/* The end of the lap: the car crosses the finish line beside the words */
+.contact {
+  max-width: 34rem;
+}
+
+.contact-lead {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.125rem, 1.35vw, 1.5rem);
+  line-height: 1.55;
+}
+
+.contact-email {
+  margin: 1.75rem 0 0;
+  font-size: clamp(1.35rem, 2.6vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.contact-email a {
+  transition: color 200ms ease;
+}
+
+.contact-email a:hover {
+  color: var(--accent);
+}
+
+.contact-email a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.contact .button {
+  cursor: pointer;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.finish {
+  position: relative;
+  height: 11rem;
+  margin-top: 2.5rem;
+  overflow: hidden;
+  /* The car fades in where it enters */
+  mask-image: linear-gradient(90deg, transparent, #000 15%);
+}
+
+.finish-line {
+  --square: 14px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38%;
+  width: calc(var(--square) * 3);
+  background: repeating-conic-gradient(var(--text) 0 25%, transparent 0 50%) 0 0 / calc(var(--square) * 2) calc(var(--square) * 2);
+  opacity: 0.8;
+}
+
+.finish-car {
+  position: absolute;
+  top: 50%;
+  left: 30%;
+  width: min(62%, 17rem);
+  aspect-ratio: 560 / 220;
+  transform: translateY(-50%);
+  transition: transform 1500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.finish[data-waiting] .finish-car {
+  transform: translate(-190%, -50%);
+}
+
+@media (min-width: 1024px) {
+  .finish {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 46%;
+    height: auto;
+    margin: 0;
+  }
+
+  .finish-line {
+    --square: 22px;
+    left: 40%;
+  }
+
+  .finish-car {
+    top: 38%;
+    left: 24%;
+    width: min(30vw, 32rem);
+  }
+}
+
 /* ─── Intro ─────────────────────────────────────────────────────────────── */
 .intro {
   position: fixed;

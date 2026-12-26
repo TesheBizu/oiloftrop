@@ -117,4 +117,5 @@ export const profile = {
     },
     { what: 'GC' },
   ] as Milestone[],
+  contact: 'I’m open to work. If you have a role or a project in mind, send me an email.',
 };

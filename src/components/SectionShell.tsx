@@ -5,8 +5,8 @@
  *
  * Props:
  *   id       – the anchor id (matches the nav link href)
- *   heading  – the section title shown as a placeholder h2
- *   children – optional additional content; defaults to a placeholder line
+ *   heading  – the section title, an h2
+ *   children – the section's content
  */
 import type { ReactNode } from 'react';
 
@@ -15,7 +15,7 @@ interface SectionShellProps {
   heading: string;
   /** 1-based index used for the section label (e.g. "01 / home") */
   index?: number;
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 export function SectionShell({ id, heading, index = 1, children }: SectionShellProps) {
@@ -43,12 +43,7 @@ export function SectionShell({ id, heading, index = 1, children }: SectionShellP
         {heading}
       </h2>
 
-      {/* Default placeholder or slotted content */}
-      {children ?? (
-        <p className="text-mute max-w-xl leading-relaxed">
-          Placeholder — this section will be built in a later step.
-        </p>
-      )}
+      {children}
     </section>
   );
 }

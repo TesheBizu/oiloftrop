@@ -10,10 +10,10 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { About } from './components/About';
+import { Contact } from './components/Contact';
 import { Experience } from './components/Experience';
 import { Home } from './components/Home';
 import { Projects } from './components/Projects';
-import { SectionShell } from './components/SectionShell';
 import { Skills } from './components/Skills';
 import { Cursor } from './components/Cursor';
 import { IntroScreen } from './components/IntroScreen';
@@ -48,7 +48,7 @@ export function App() {
           <Skills />
           <Projects />
           <Experience />
-          <SectionShell id="contact"    heading="Contact"    index={6} />
+          <Contact />
         </main>
 
         <TrackMap docked={!introPlaying} />
