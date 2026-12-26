@@ -64,4 +64,32 @@ export const profile = {
       proof: 'All my projects are on GitHub.',
     },
   ],
+  /**
+   * `image` is a picture in the public folder, such as 'smart-queue.png'.
+   * `demo` is a web address. While one is empty, the card says it is not ready.
+   */
+  projects: [
+    {
+      name: 'Smart Queue',
+      kind: 'Mobile app',
+      text:
+        'Take a ticket on your phone instead of standing in line at places like clinics and banks. ' +
+        'Every service has its own queue, and customers, staff and admins each get their own live screen. ' +
+        'Built with Flutter and Firebase.',
+      image: '',
+      demo: '',
+      source: 'https://github.com/TesheBizu/smart_queue_app',
+    },
+    {
+      name: 'Book Shopping System',
+      kind: 'Desktop app, team project',
+      text:
+        'Customers search for books, save a wishlist and check out from a cart. ' +
+        'Staff manage the books, orders and customers, and see the revenue. ' +
+        'Built as a team with C#, .NET and SQL Server.',
+      image: '',
+      demo: '',
+      source: 'https://github.com/TesheBizu/Bookshop',
+    },
+  ],
 };

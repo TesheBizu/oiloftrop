@@ -727,6 +727,108 @@ html:not(.intro-done) .parked-car-body {
   }
 }
 
+/* ─── Projects ──────────────────────────────────────────────────────────── */
+.projects {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 88rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 900px) {
+  .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Leaves the right edge to the track map */
+    padding-right: 8rem;
+  }
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  transition: border-color 200ms ease;
+}
+
+.project:hover {
+  border-color: var(--mute);
+}
+
+.project-picture {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 700ms var(--ease-pit);
+}
+
+.project:hover .project-picture img {
+  transform: scale(1.03);
+}
+
+.project-picture p {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--mute);
+}
+
+.project-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.project h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.9vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.project-kind {
+  margin: 0.25rem 0 0;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.project-text {
+  margin: 0.75rem 0 1.25rem;
+  font-size: clamp(1rem, 1.1vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.project-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.button:disabled,
+.button:disabled:hover {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--mute);
+  cursor: not-allowed;
+}
+
 /* ─── Intro ─────────────────────────────────────────────────────────────── */
 .intro {
   position: fixed;

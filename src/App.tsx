@@ -11,6 +11,7 @@ import { useCallback, useLayoutEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { About } from './components/About';
 import { Home } from './components/Home';
+import { Projects } from './components/Projects';
 import { SectionShell } from './components/SectionShell';
 import { Skills } from './components/Skills';
 import { Cursor } from './components/Cursor';
@@ -44,7 +45,7 @@ export function App() {
           <Home />
           <About />
           <Skills />
-          <SectionShell id="projects"   heading="Projects"   index={4} />
+          <Projects />
           <SectionShell id="experience" heading="Experience" index={5} />
           <SectionShell id="contact"    heading="Contact"    index={6} />
         </main>
