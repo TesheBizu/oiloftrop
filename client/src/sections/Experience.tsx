@@ -1,12 +1,11 @@
 /**
  * sections/Experience.tsx
  *
- * Work so far as a timeline with the car on it. The car drives to the point a
+ * Work so far as a timeline with a handle on it. The handle moves to the point a
  * visitor hovers or picks, and it can be dragged. The words live in
  * lib/profile.ts.
  */
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { CarArt } from '../components/ParkedCar';
 import { SectionShell } from '../components/SectionShell';
 import { prefersReducedMotion } from '../lib/motion';
 import { profile } from '../lib/profile';
@@ -22,13 +21,13 @@ export function Experience() {
   const [active, setActive] = useState(last);
 
   const boxRef = useRef<HTMLDivElement>(null);
-  const carRef = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
   const aheadRef = useRef<HTMLDivElement>(null);
-  const drivenRef = useRef<HTMLDivElement>(null);
+  const passedRef = useRef<HTMLDivElement>(null);
   const markerRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   const pointsRef = useRef<Point[]>([]);
-  /** Where the car is: 0 is the first point, 1 the second. It drives in from the start */
+  /** Where the handle is: 0 is the first point, 1 the second. It moves in from the start */
   const positionRef = useRef(prefersReducedMotion() ? last : 0);
   const startedRef = useRef(prefersReducedMotion());
   const frameRef = useRef(0);
@@ -43,7 +42,6 @@ export function Experience() {
     const start = points[0];
     const x = points[from].x + (points[from + 1].x - points[from].x) * t;
     const y = points[from].y + (points[from + 1].y - points[from].y) * t;
-    const down = points[last].y > start.y;
     const draw = (line: HTMLDivElement, end: Point) => {
       line.style.left = `${start.x - 1.5}px`;
       line.style.top = `${start.y - 1.5}px`;
@@ -51,11 +49,11 @@ export function Experience() {
       line.style.height = `${end.y - start.y + 3}px`;
     };
     draw(aheadRef.current!, points[last]);
-    draw(drivenRef.current!, { x, y });
-    carRef.current!.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${down ? 90 : 0}deg)`;
+    draw(passedRef.current!, { x, y });
+    handleRef.current!.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
   }, []);
 
-  const driveTo = useCallback((milestone: number) => {
+  const moveTo = useCallback((milestone: number) => {
     startedRef.current = true;
     cancelAnimationFrame(frameRef.current);
     const from = positionRef.current;
@@ -78,7 +76,7 @@ export function Experience() {
 
   const goTo = (milestone: number) => {
     setActive(milestone);
-    driveTo(milestone);
+    moveTo(milestone);
   };
 
   useEffect(() => {
@@ -98,7 +96,7 @@ export function Experience() {
     const view = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       view.disconnect();
-      if (!startedRef.current) driveTo(last);
+      if (!startedRef.current) moveTo(last);
     }, { threshold: 0.6 });
     view.observe(box);
 
@@ -107,7 +105,7 @@ export function Experience() {
       view.disconnect();
       cancelAnimationFrame(frameRef.current);
     };
-  }, [place, driveTo]);
+  }, [place, moveTo]);
 
   /** The point on the timeline nearest to a pointer, as a position */
   const positionAt = (event: PointerEvent) => {
@@ -127,7 +125,7 @@ export function Experience() {
     event.currentTarget.setPointerCapture(event.pointerId);
     startedRef.current = true;
     cancelAnimationFrame(frameRef.current);
-    // The car keeps its distance to the pointer, so it doesn't jump when caught
+    // The handle keeps its distance to the pointer, so it doesn't jump when caught
     dragRef.current = positionRef.current - positionAt(event);
   };
 
@@ -148,7 +146,7 @@ export function Experience() {
     <SectionShell id="experience" heading="Experience" index={5}>
       <div ref={boxRef} className="career">
         <div ref={aheadRef} className="career-line" data-ahead />
-        <div ref={drivenRef} className="career-line" />
+        <div ref={passedRef} className="career-line" />
 
         <ol>
           {milestones.map(({ what, when, role, company, text }, i) => (
@@ -174,8 +172,8 @@ export function Experience() {
         </ol>
 
         <div
-          ref={carRef}
-          className="career-car car-art"
+          ref={handleRef}
+          className="career-handle"
           aria-hidden="true"
           data-cursor="open"
           data-cursor-label="Drag"
@@ -183,9 +181,7 @@ export function Experience() {
           onPointerMove={handleDrag}
           onPointerUp={handleRelease}
           onPointerCancel={handleRelease}
-        >
-          <CarArt />
-        </div>
+        />
       </div>
     </SectionShell>
   );

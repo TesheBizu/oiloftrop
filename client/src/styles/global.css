@@ -28,6 +28,7 @@
   --mute:   #8A94A3;
   --accent: #FFB020;
   --track:  #FF7A1A;
+  --flag-strength: 0.5;
 }
 
 :root[data-theme="light"],
@@ -38,8 +39,9 @@
   --line:   rgba(30, 70, 140, 0.22);
   --text:   #14181F;
   --mute:   #4F5866;
-  --accent: #B45F06;
+  --accent: #A65605;
   --track:  #E8630A;
+  --flag-strength: 0.8;
 }
 
 /* ─── Tailwind v4 theme extension ───────────────────────────────────────── */
@@ -253,7 +255,7 @@ html.custom-cursor-active [contenteditable="true"] {
   inset: 0;
   z-index: -1;
   background: linear-gradient(90deg, var(--bg) var(--quiet-to, 72%), transparent);
-  opacity: 0.8;
+  opacity: 0.6;
 }
 
 .home-text {
@@ -264,7 +266,7 @@ html.custom-cursor-active [contenteditable="true"] {
   max-width: 9em;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.95rem, 5.4vw, 6rem);
+  font-size: clamp(2.2rem, 6.1vw, 7rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -281,11 +283,12 @@ html.custom-cursor-active [contenteditable="true"] {
   font-weight: 500;
 }
 
-.home-bio {
+.home-description {
   max-width: 33rem;
   margin: 0.75rem 0 0;
-  font-size: 1.125rem;
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .home-actions {
@@ -311,50 +314,41 @@ html.custom-cursor-active [contenteditable="true"] {
   color: var(--accent);
 }
 
-.home-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2.5rem;
-  margin: 2.25rem 0 0;
+.home-stats {
+  display: grid;
+  max-width: 42rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.2vw, 1rem);
+  margin: clamp(2rem, 6vh, 3.5rem) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.home-facts dt {
+.home-stats li {
+  padding: clamp(0.9rem, 1.6vw, 1.35rem);
   color: var(--mute);
-  font-size: 0.875rem;
+  font-size: clamp(0.875rem, 1.1vw, 1.0625rem);
+  line-height: 1.35;
 }
 
-.home-facts dd {
-  margin: 0.1rem 0 0;
-  font-weight: 500;
+.home-stats strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-/* The car waits at the right, nose up the road, and rolls in after the intro */
-.parked-car {
-  position: absolute;
-  top: 48%;
-  right: 2.5vw;
-  width: min(45vw, 80svh, 54rem);
-  aspect-ratio: 560 / 220;
-  transform: translateY(-50%) rotate(-58deg);
-}
-
-.parked-car-body {
+/* The grid turning into a checkered flag (CheckeredGrid.tsx) */
+.checkered-grid {
   position: absolute;
   inset: 0;
-  transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease;
-}
-
-.car-art img {
-  position: absolute;
-  inset: 0;
+  z-index: -1;
   width: 100%;
-  max-width: none;
-  height: auto;
-}
-
-.car-art .car-art-shadow {
-  opacity: 0.5;
-  transform: translate(-1.5%, 5%);
+  height: 100%;
+  pointer-events: none;
 }
 
 @media (min-width: 1024px) {
@@ -368,18 +362,21 @@ html.custom-cursor-active [contenteditable="true"] {
     background: var(--bg);
   }
 
+  /* The flag lies along the bottom, under the words */
   .home {
-    justify-content: flex-start;
+    padding-bottom: 14rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .home .home-actions {
+    gap: 0.75rem;
   }
 
-  .parked-car {
-    position: relative;
-    top: auto;
-    right: auto;
-    align-self: flex-end;
-    width: min(74vw, 30rem);
-    margin: clamp(1.5rem, 7vw, 3.5rem) -1rem clamp(2.25rem, 8vw, 4rem) 0;
-    transform: rotate(-14deg);
+  .home .button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 0.75rem;
   }
 }
 
@@ -395,12 +392,6 @@ html:not(.intro-done) .home-reveal {
   transition: none;
 }
 
-html:not(.intro-done) .parked-car-body {
-  opacity: 0;
-  transform: translateX(-45%);
-  transition: none;
-}
-
 /* ─── About ─────────────────────────────────────────────────────────────── */
 .about {
   display: grid;
@@ -412,8 +403,6 @@ html:not(.intro-done) .parked-car-body {
 @media (min-width: 1180px) {
   .about {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    /* Leaves the corner to the track map */
-    padding-right: 6rem;
   }
 }
 
@@ -566,7 +555,7 @@ html:not(.intro-done) .parked-car-body {
   color: var(--mute);
 }
 
-/* Grid view. Wide screens leave the right edge and the sixth cell to the track map */
+/* Grid view */
 .skill-grid {
   display: grid;
   gap: 1rem;
@@ -579,12 +568,6 @@ html:not(.intro-done) .parked-car-body {
 @media (min-width: 640px) {
   .skill-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 900px) {
-  .skill-grid {
-    padding-right: 8rem;
   }
 }
 
@@ -740,8 +723,6 @@ html:not(.intro-done) .parked-car-body {
 @media (min-width: 900px) {
   .projects {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* Leaves the right edge to the track map */
-    padding-right: 8rem;
   }
 }
 
@@ -830,9 +811,9 @@ html:not(.intro-done) .parked-car-body {
 }
 
 /* ─── Experience ────────────────────────────────────────────────────────── */
-/* A timeline with a car on it: top to bottom on phones, left to right otherwise */
+/* A timeline with a handle on it: top to bottom on phones, left to right otherwise */
 .career {
-  --car-w: 64px;
+  --handle: 30px;
   position: relative;
   max-width: 88rem;
   margin-top: 1rem;
@@ -872,21 +853,20 @@ html:not(.intro-done) .parked-car-body {
   background: var(--bg);
 }
 
-.career-car {
+.career-handle {
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--car-w);
-  aspect-ratio: 560 / 220;
+  width: var(--handle);
+  height: var(--handle);
+  border: 8px solid var(--track);
+  border-radius: 50%;
+  background: var(--text);
   /* The timeline runs down the page on phones, so there a swipe only scrolls */
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
   will-change: transform;
-}
-
-.career-car img {
-  pointer-events: none;
 }
 
 .career h3 {
@@ -942,7 +922,6 @@ html:not(.intro-done) .parked-car-body {
 
 @media (min-width: 768px) {
   .career {
-    --car-w: clamp(84px, 8vw, 116px);
     margin-top: 2.5rem;
   }
 
@@ -952,29 +931,16 @@ html:not(.intro-done) .parked-car-body {
   }
 
   .career li {
-    padding: calc(var(--car-w) * 0.4 + 2rem) 0 0;
+    padding: 4rem 0 0;
   }
 
-  .career li:last-child {
-    min-width: var(--car-w);
-  }
-
-  /* A parked car lines up with the words below it */
   .career-marker {
-    top: calc(var(--car-w) * 0.2 - 8.5px);
-    left: calc(var(--car-w) / 2 - 8.5px);
-  }
-}
-
-@media (min-width: 900px) {
-  .career {
-    /* Leaves the right edge to the track map */
-    padding-right: 8rem;
+    top: calc(var(--handle) / 2 - 8.5px);
+    left: calc(var(--handle) / 2 - 8.5px);
   }
 }
 
 /* ─── Contact ───────────────────────────────────────────────────────────── */
-/* The end of the lap: the car crosses the finish line beside the words */
 .contact {
   max-width: 34rem;
 }
@@ -1017,63 +983,6 @@ html:not(.intro-done) .parked-car-body {
   flex-wrap: wrap;
   gap: 0 1.5rem;
   margin-top: 0.75rem;
-}
-
-.finish {
-  position: relative;
-  height: 11rem;
-  margin-top: 2.5rem;
-  overflow: hidden;
-  /* The car fades in where it enters */
-  mask-image: linear-gradient(90deg, transparent, #000 15%);
-}
-
-.finish-line {
-  --square: 14px;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 38%;
-  width: calc(var(--square) * 3);
-  background: repeating-conic-gradient(var(--text) 0 25%, transparent 0 50%) 0 0 / calc(var(--square) * 2) calc(var(--square) * 2);
-  opacity: 0.8;
-}
-
-.finish-car {
-  position: absolute;
-  top: 50%;
-  left: 30%;
-  width: min(62%, 17rem);
-  aspect-ratio: 560 / 220;
-  transform: translateY(-50%);
-  transition: transform 1500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.finish[data-waiting] .finish-car {
-  transform: translate(-190%, -50%);
-}
-
-@media (min-width: 1024px) {
-  .finish {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 46%;
-    height: auto;
-    margin: 0;
-  }
-
-  .finish-line {
-    --square: 22px;
-    left: 40%;
-  }
-
-  .finish-car {
-    top: 38%;
-    left: 24%;
-    width: min(30vw, 32rem);
-  }
 }
 
 /* ─── Intro ─────────────────────────────────────────────────────────────── */
@@ -1189,147 +1098,4 @@ html:not(.intro-done) .parked-car-body {
   bottom: 16px;
   font-size: 0.8rem;
   color: var(--accent);
-}
-
-/* ─── Track map (page) ──────────────────────────────────────────────────── */
-.track-map {
-  position: fixed;
-  z-index: 60;
-  color: var(--text);
-}
-
-.track-map > svg {
-  display: block;
-  overflow: visible;
-}
-
-/* Hidden while the intro runs; the intro lands its circuit exactly here */
-.track-map[data-docked='false'] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* The line is there at once; everything around it fades in after it lands */
-.track-map-node,
-.track-map-car,
-.track-map-label {
-  transition: opacity 500ms ease 100ms;
-}
-
-.track-map[data-docked='false'] :is(.track-map-node, .track-map-car, .track-map-label) {
-  opacity: 0;
-  transition: none;
-}
-
-.track-map-base,
-.track-map-lap {
-  fill: none;
-  stroke: var(--track);
-  /* 2.5 screen px. Not vector-effect: that would break the lap's pathLength dash */
-  stroke-width: calc(2.5px * var(--world-h) / var(--map-h));
-  stroke-linejoin: round;
-}
-
-.track-map-base {
-  opacity: 0.32;
-  transition: opacity 900ms ease;
-}
-
-.track-map[data-docked='false'] .track-map-base {
-  opacity: 1;
-  transition: none;
-}
-
-.track-map-node circle:last-child {
-  fill: var(--bg);
-  stroke: var(--track);
-  stroke-width: 2px;
-  vector-effect: non-scaling-stroke;
-  transition: fill 200ms ease;
-}
-
-.track-map-node:hover circle:last-child,
-.track-map-node[aria-current] circle:last-child {
-  fill: var(--track);
-}
-
-.track-map-node:focus-visible {
-  outline: none;
-}
-
-.track-map-node:focus-visible circle:last-child {
-  stroke: var(--text);
-  stroke-width: 4px;
-}
-
-/* Phones: a small progress readout inside the header; the menu does the navigating */
-@media (max-width: 767px) {
-  .track-map {
-    top: 7px;
-    --map-h: 42;
-    left: 60px;
-    pointer-events: none;
-  }
-
-  .track-map > svg {
-    height: calc(var(--map-h) * 1px);
-    width: auto;
-  }
-
-  .track-map-label,
-  .track-map-node {
-    display: none;
-  }
-
-  .track-map-car > g {
-    transform: scale(0.5) translate(-280px, -110px);
-  }
-}
-
-@media (min-width: 768px) {
-  .track-map {
-    --map-h: 112;
-    right: 24px;
-    bottom: 24px;
-    padding: 12px 14px 8px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--panel) 88%, transparent);
-    transition: background-color 500ms ease, border-color 500ms ease;
-  }
-
-  .track-map[data-docked='false'] {
-    border-color: transparent;
-    background: transparent;
-    transition: none;
-  }
-
-  .track-map > svg {
-    width: auto;
-    height: calc(var(--map-h) * 1px);
-  }
-}
-
-.track-map-label {
-  margin: 6px 0 0;
-  text-align: center;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-/* ─── Car on the track map ──────────────────────────────────────────────── */
-.mini-car-body {
-  fill: var(--accent);
-  stroke: var(--panel);
-  stroke-width: 6;
-}
-
-.mini-car-dark {
-  fill: #8A94A3;
-  stroke: #8A94A3;
-}
-
-:root[data-theme="day"] .mini-car-dark {
-  fill: #14181F;
-  stroke: #14181F;
 }

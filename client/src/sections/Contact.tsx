@@ -1,28 +1,15 @@
 /**
  * sections/Contact.tsx
  *
- * How to reach Teshome, and the end of the lap: the car crosses the finish
- * line when the section comes into view. The words live in lib/profile.ts.
+ * How to reach Teshome. The words live in lib/profile.ts.
  */
-import { useEffect, useRef, useState } from 'react';
-import { CarArt } from '../components/ParkedCar';
+import { useEffect, useState } from 'react';
+import { CheckeredGrid } from '../components/CheckeredGrid';
 import { SectionShell } from '../components/SectionShell';
 import { profile } from '../lib/profile';
 
 export function Contact() {
-  const finishRef = useRef<HTMLDivElement>(null);
-  const [waiting, setWaiting] = useState(true);
   const [copyLabel, setCopyLabel] = useState('Copy address');
-
-  useEffect(() => {
-    const view = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      view.disconnect();
-      setWaiting(false);
-    }, { threshold: 0.6 });
-    view.observe(finishRef.current!);
-    return () => view.disconnect();
-  }, []);
 
   useEffect(() => {
     if (copyLabel === 'Copy address') return;
@@ -56,10 +43,7 @@ export function Contact() {
         </div>
       </div>
 
-      <div ref={finishRef} className="finish" data-waiting={waiting || undefined} aria-hidden="true">
-        <div className="finish-line" />
-        <div className="finish-car car-art"><CarArt /></div>
-      </div>
+      <CheckeredGrid />
     </SectionShell>
   );
 }

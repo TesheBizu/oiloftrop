@@ -1,45 +1,37 @@
 /**
  * sections/Home.tsx
  *
- * First section: who Teshome is, how to get in touch, and the key facts.
+ * First section: name, role, what Teshome does, two buttons and the stat cards.
  * Its parts rise in one after another once the intro hands over (.home-reveal).
  */
 import type { CSSProperties } from 'react';
-import { ParkedCar } from '../components/ParkedCar';
-import { StatusBadge } from '../components/StatusBadge';
-import { profile } from '../lib/profile';
+import { CheckeredGrid } from '../components/CheckeredGrid';
+import { fileUrl, type SiteContent } from '../lib/content';
 
 const order = (i: number) => ({ '--order': i }) as CSSProperties;
 
-export function Home() {
+export function Home({ site }: { site: SiteContent }) {
   return (
     <section id="home" className="home quiet-grid">
-      <ParkedCar />
+      <CheckeredGrid />
 
       <div className="home-text">
-        <h1 className="home-name home-reveal" style={order(0)}>{profile.name}</h1>
-        <div className="home-role home-reveal" style={order(1)}>
-          <p>{profile.role}</p>
-          {/* On wider screens the header shows this */}
-          <div className="sm:hidden"><StatusBadge /></div>
-        </div>
-        <p className="home-bio home-reveal" style={order(2)}>{profile.bio}</p>
+        <h1 className="home-name home-reveal" style={order(0)}>{site.name}</h1>
+        <p className="home-role home-reveal" style={order(1)}>{site.role}</p>
+        <p className="home-description home-reveal" style={order(2)}>{site.homeDescription}</p>
 
         <div className="home-actions home-reveal" style={order(3)}>
-          <a className="button button-primary" href={`mailto:${profile.email}`}>Email me</a>
-          <a className="button" href={profile.cv} download>Download CV</a>
-          <a className="home-link" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-          <a className="home-link" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="button button-primary" href="#projects">View projects</a>
+          {site.resume && <a className="button" href={fileUrl(site.resume)} download>Download resume</a>}
         </div>
 
-        <dl className="home-facts home-reveal" style={order(4)}>
-          {profile.facts.map(({ label, value }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
+        <ul className="home-stats">
+          {site.stats.map(({ value, label }, i) => (
+            <li key={label} className="blueprint-panel home-reveal" style={order(4 + i)}>
+              <strong>{value}</strong> {label}
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </section>
   );

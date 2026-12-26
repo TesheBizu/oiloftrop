@@ -37,9 +37,8 @@ export function Header() {
     >
       <div
         className="
-          max-w-7xl mx-auto
           flex items-center justify-between
-          px-4 sm:px-6 lg:px-10
+          px-6 lg:px-28
           h-14
         "
       >
@@ -90,7 +89,7 @@ export function Header() {
             className="
               md:hidden
               flex flex-col justify-center items-center
-              w-8 h-8 gap-1.5
+              w-11 h-11 -mr-3 gap-1.5
               text-text hover:text-accent
               transition-colors duration-200
               cursor-pointer

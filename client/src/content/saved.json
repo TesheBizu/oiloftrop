@@ -1,0 +1,327 @@
+{
+  "site": {
+    "name": "Teshome Bizuayehu",
+    "role": "Full-stack Developer",
+    "homeDescription": "I build responsive web and mobile apps, from the database to the screen, and front-end work is my strongest side.",
+    "stats": [
+      {
+        "value": "2+",
+        "label": "years of building"
+      },
+      {
+        "value": "15+",
+        "label": "techs"
+      },
+      {
+        "value": "5+",
+        "label": "projects"
+      }
+    ],
+    "department": "Information Systems",
+    "aboutDescription": "I’m a full-stack developer and a fourth-year Information Systems student at Bahir Dar University. In the summer of 2026 I was an intern at Askuala Link, where I built an Event Management System. Now I’m building projects alongside my studies.",
+    "photo": "",
+    "resume": "/Teshome-Bizuayehu-CV.pdf",
+    "email": "teshelin7@gmail.com",
+    "phone": "+251988044439",
+    "telegram": "",
+    "linkedin": "https://linkedin.com/in/teshome-bizuayehu",
+    "github": "https://github.com/TesheBizu",
+    "footer": ""
+  },
+  "skills": [
+    {
+      "id": "6b2fee0c76b74770737f8d8e",
+      "name": "React",
+      "category": "Frontend",
+      "logo": "",
+      "colour": "#61DAFB",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d8f",
+      "name": "Tailwind CSS",
+      "category": "Frontend",
+      "logo": "",
+      "colour": "#06B6D4",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d90",
+      "name": "JavaScript",
+      "category": "Frontend",
+      "logo": "",
+      "colour": "#F7DF1E",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d91",
+      "name": "HTML",
+      "category": "Frontend",
+      "logo": "",
+      "colour": "#E34F26",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d92",
+      "name": "CSS",
+      "category": "Frontend",
+      "logo": "",
+      "colour": "#663399",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d93",
+      "name": "C#",
+      "category": "Backend",
+      "logo": "",
+      "colour": "#68217A",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d94",
+      "name": ".NET",
+      "category": "Backend",
+      "logo": "",
+      "colour": "#512BD4",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d95",
+      "name": "Node.js",
+      "category": "Backend",
+      "logo": "",
+      "colour": "#5FA04E",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d96",
+      "name": "Express",
+      "category": "Backend",
+      "logo": "",
+      "colour": "#0A0A0A",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d97",
+      "name": "PHP",
+      "category": "Backend",
+      "logo": "",
+      "colour": "#777BB4",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d98",
+      "name": "Java",
+      "category": "Backend",
+      "logo": "",
+      "colour": "#EA2D2E",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d99",
+      "name": "MySQL",
+      "category": "Database",
+      "logo": "",
+      "colour": "#4479A1",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d9a",
+      "name": "SQL Server",
+      "category": "Database",
+      "logo": "",
+      "colour": "#EE352C",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d9b",
+      "name": "PostgreSQL",
+      "category": "Database",
+      "logo": "",
+      "colour": "#4169E1",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d9c",
+      "name": "MongoDB",
+      "category": "Database",
+      "logo": "",
+      "colour": "#47A248",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d9d",
+      "name": "Firebase",
+      "category": "Database",
+      "logo": "",
+      "colour": "#DD2C00",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d9e",
+      "name": "Flutter",
+      "category": "Mobile",
+      "logo": "",
+      "colour": "#02569B",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8d9f",
+      "name": "Dart",
+      "category": "Mobile",
+      "logo": "",
+      "colour": "#0175C2",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8da0",
+      "name": "Riverpod",
+      "category": "Mobile",
+      "logo": "",
+      "colour": "",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8da1",
+      "name": "Git",
+      "category": "Workflow",
+      "logo": "",
+      "colour": "#F03C2E",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8da2",
+      "name": "GitHub",
+      "category": "Workflow",
+      "logo": "",
+      "colour": "#181717",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    },
+    {
+      "id": "6b2fee0c76b74770737f8da3",
+      "name": "Docker",
+      "category": "Workflow",
+      "logo": "",
+      "colour": "#2496ED",
+      "description": "",
+      "years": null,
+      "level": "",
+      "status": ""
+    }
+  ],
+  "projects": [
+    {
+      "id": "6b2fee0c76b74770737f8da4",
+      "title": "Smart Queue",
+      "kind": "Mobile app",
+      "description": "Take a ticket on your phone instead of standing in line at places like clinics and banks. Every service has its own queue, and customers, staff and admins each get their own live screen.",
+      "image": "",
+      "demo": "",
+      "source": "https://github.com/TesheBizu/smart_queue_app",
+      "filters": [
+        "mobile"
+      ],
+      "stacks": [
+        "Flutter",
+        "Firebase",
+        "Riverpod"
+      ]
+    },
+    {
+      "id": "6b2fee0c76b74770737f8da5",
+      "title": "Book Shopping System",
+      "kind": "Desktop app, team project",
+      "description": "Customers search for books, save a wishlist and check out from a cart. Staff manage the books, orders and customers, and see the revenue.",
+      "image": "",
+      "demo": "",
+      "source": "https://github.com/TesheBizu/Bookshop",
+      "filters": [],
+      "stacks": [
+        "C#",
+        ".NET",
+        "SQL Server"
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "6b2fee0c76b74770737f8da6",
+      "company": "Askuala Link",
+      "companyLink": "https://askualalink.com/",
+      "logo": "",
+      "role": "MERN stack developer, intern",
+      "start": "2026-07-08",
+      "end": "2026-08-31",
+      "description": "I was an intern and built an Event Management System.",
+      "stacks": [
+        "MongoDB",
+        "Express",
+        "React",
+        "Node.js"
+      ]
+    }
+  ]
+}

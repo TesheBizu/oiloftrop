@@ -194,8 +194,7 @@ const GLOW_LAYERS = 11;
 
 export interface IntroScene {
   resize: () => void;
-  /** `mapRect`: where the page's track map draws the circuit, once known */
-  draw: (tSec: number, exit: { start: number; quick: boolean; mapRect: DOMRect | null }) => void;
+  draw: (tSec: number, exit: { start: number; quick: boolean }) => void;
   /** The circuit pose chosen for this screen */
   fit: () => CircuitFitResult;
 }
@@ -513,7 +512,6 @@ export async function createIntroScene(canvas: HTMLCanvasElement, dark: boolean)
       watchFrameRate();
       const leaving = !exit.quick && tSec >= exit.start;
       const pExit = leaving ? clamp01((tSec - exit.start) / T.EXIT_DURATION) : 0;
-      const travel = smootherstep(pExit);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
@@ -526,15 +524,9 @@ export async function createIntroScene(canvas: HTMLCanvasElement, dark: boolean)
         const world = appear * (1 - gone);
 
         const { bounds } = fit;
-        let zoom = cam.zoom;
-        let centerX = vw / 2 + (bounds.x + bounds.w / 2 - cam.x) * zoom;
-        let centerY = cam.screenY + (bounds.y + bounds.h / 2 - cam.y) * zoom;
-        if (travel > 0 && exit.mapRect) {
-          const { left, top, width, height } = exit.mapRect;
-          centerX = lerp(centerX, left + width / 2, travel);
-          centerY = lerp(centerY, top + height / 2, travel);
-          zoom = mixLog(zoom, width / bounds.w, travel);
-        }
+        const zoom = cam.zoom;
+        const centerX = vw / 2 + (bounds.x + bounds.w / 2 - cam.x) * zoom;
+        const centerY = cam.screenY + (bounds.y + bounds.h / 2 - cam.y) * zoom;
 
         ctx.save();
         ctx.translate(centerX, centerY);
@@ -544,9 +536,7 @@ export async function createIntroScene(canvas: HTMLCanvasElement, dark: boolean)
         drawAsphalt(tSec, zoom, cam.pull, world);
         drawStartLine(world);
         const painted = pose.dist - REAR_AXLE_DIST;
-        // The circuit fades behind the name and lights up again to travel
-        const line = Math.max(world, exit.mapRect ? smootherstep(pExit * 2.2) : 0);
-        strokeTrack(zoom, painted, line, world);
+        strokeTrack(zoom, painted, world, world);
         drawHotTail(zoom, painted, world);
         drawMarks(tSec, world);
         drawCar(pose, zoom, world);

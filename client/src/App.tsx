@@ -1,11 +1,7 @@
 /**
  * App.tsx
  *
- * Root component. Renders the sticky Header and six full-height sections.
- * No router — navigation is anchor-based with smooth scroll.
- *
- * Global overlays:
- *   <Cursor> — custom cursor + trail canvas + glow vars
+ * The public page: the intro, then the header and the sections on one page.
  */
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Header } from './components/Header';
@@ -17,10 +13,12 @@ import { Projects } from './sections/Projects';
 import { Skills } from './sections/Skills';
 import { Cursor } from './components/Cursor';
 import { IntroScreen } from './intro/IntroScreen';
-import { TrackMap } from './components/TrackMap';
+import { useContent } from './lib/content';
 import { prefersReducedMotion } from './lib/motion';
 
 export function App() {
+  const { site } = useContent();
+
   // The intro plays on every load, unless the visitor's device asks for less motion
   const [introPlaying, setIntroPlaying] = useState(() => !prefersReducedMotion());
 
@@ -43,15 +41,13 @@ export function App() {
         <Header />
 
         <main>
-          <Home />
+          <Home site={site} />
           <About />
           <Skills />
           <Projects />
           <Experience />
           <Contact />
         </main>
-
-        <TrackMap docked={!introPlaying} />
       </div>
     </>
   );

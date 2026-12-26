@@ -1,7 +1,7 @@
 /**
  * lib/sections.ts
  *
- * The page sections in order. The header nav and the track map both read this.
+ * The page sections in order. The header reads this.
  */
 export const SECTIONS = [
   { id: 'home',       label: 'Home' },

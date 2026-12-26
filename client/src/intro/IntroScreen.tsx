@@ -6,12 +6,11 @@
  *   - intro/introScene.ts draws the world and the name on a canvas
  *   - this component moves the text and backdrop with opacity and transform only
  *
- * It ends by gliding the circuit onto the page's track map.
+ * It ends by fading into Home.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { introContent } from './introContent';
 import { createIntroScene, layoutName, type IntroScene } from './introScene';
-import { setTrackPose } from './trackPose';
 import { T, clamp01, getStage, settle, smootherstep, span, useIntroClock } from './useIntroClock';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -38,19 +37,13 @@ export function IntroScreen({ onFinish }: IntroScreenProps) {
   const sceneRef = useRef<IntroScene | null>(null);
 
   const nowRef = useRef(0);
-  const exitRef = useRef<{ start: number; quick: boolean; mapRect: DOMRect | null }>({
-    start: T.EXIT_START,
-    quick: false,
-    mapRect: null,
-  });
+  const exitRef = useRef({ start: T.EXIT_START as number, quick: false });
 
   // ── Layout: everything that depends on the window size ────────────────────
   const layout = useCallback(() => {
     const scene = sceneRef.current;
     if (!scene) return;
     scene.resize();
-    const { chosenRotation, chosenDirection } = scene.fit();
-    setTrackPose({ rotation: chosenRotation, direction: chosenDirection });
 
     const name = layoutName(window.innerWidth, window.innerHeight);
     if (helloRef.current) {
@@ -144,13 +137,7 @@ export function IntroScreen({ onFinish }: IntroScreenProps) {
 
     // Exit
     if (tSec >= exit.start) {
-      if (!exit.mapRect) {
-        // Measure with the scrollbar back in place, as the page will lay out
-        document.body.style.overflow = '';
-        exit.mapRect = document.querySelector('[data-track-map]')?.getBoundingClientRect() ?? null;
-        document.body.style.overflow = 'hidden';
-        if (skipRef.current) skipRef.current.style.visibility = 'hidden';
-      }
+      if (skipRef.current) skipRef.current.style.visibility = 'hidden';
       if (exit.quick) {
         root.style.opacity = (1 - smootherstep(span(tSec, exit.start, exit.start + T.QUICK_EXIT_DURATION))).toFixed(4);
       } else {
@@ -161,7 +148,7 @@ export function IntroScreen({ onFinish }: IntroScreenProps) {
         }
         if (backdropRef.current) backdropRef.current.style.opacity = (1 - smootherstep((p - 0.18) / 0.62)).toFixed(4);
       }
-      // The page starts rising while the circuit is still travelling
+      // The page starts rising while the intro is still fading
       if (exit.quick || tSec >= exit.start + 0.42 * T.EXIT_DURATION) {
         document.documentElement.classList.add('intro-done');
         document.body.style.overflow = '';
