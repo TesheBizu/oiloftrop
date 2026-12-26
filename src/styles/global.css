@@ -344,7 +344,7 @@ html.custom-cursor-active [contenteditable="true"] {
   transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms ease;
 }
 
-.parked-car img {
+.car-art img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -352,7 +352,7 @@ html.custom-cursor-active [contenteditable="true"] {
   height: auto;
 }
 
-.parked-car .parked-car-shadow {
+.car-art .car-art-shadow {
   opacity: 0.5;
   transform: translate(-1.5%, 5%);
 }
@@ -827,6 +827,150 @@ html:not(.intro-done) .parked-car-body {
   background: transparent;
   color: var(--mute);
   cursor: not-allowed;
+}
+
+/* ─── Experience ────────────────────────────────────────────────────────── */
+/* A timeline with a car on it: top to bottom on phones, left to right otherwise */
+.career {
+  --car-w: 64px;
+  position: relative;
+  max-width: 88rem;
+  margin-top: 1rem;
+}
+
+.career ol {
+  display: grid;
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.career li {
+  position: relative;
+  padding-left: 3.5rem;
+}
+
+.career-line {
+  position: absolute;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.career-line[data-ahead] {
+  opacity: 0.35;
+}
+
+.career-marker {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.5rem;
+  width: 17px;
+  height: 17px;
+  border: 3px solid var(--track);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.career-car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--car-w);
+  aspect-ratio: 560 / 220;
+  /* The timeline runs down the page on phones, so there a swipe only scrolls */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  will-change: transform;
+}
+
+.career-car img {
+  pointer-events: none;
+}
+
+.career h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.career h3 button {
+  text-align: left;
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+
+.career li[data-active] h3 button {
+  color: var(--accent);
+}
+
+.career h3 button:focus-visible,
+.career a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.career p {
+  margin: 0.35rem 0 0;
+  font-size: clamp(1rem, 1.1vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.career .career-when {
+  color: var(--mute);
+}
+
+.career .career-role {
+  font-weight: 600;
+}
+
+.career a {
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: color 200ms ease;
+}
+
+.career a:hover {
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .career {
+    --car-w: clamp(84px, 8vw, 116px);
+    margin-top: 2.5rem;
+  }
+
+  .career ol {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .career li {
+    padding: calc(var(--car-w) * 0.4 + 2rem) 0 0;
+  }
+
+  .career li:last-child {
+    min-width: var(--car-w);
+  }
+
+  /* A parked car lines up with the words below it */
+  .career-marker {
+    top: calc(var(--car-w) * 0.2 - 8.5px);
+    left: calc(var(--car-w) / 2 - 8.5px);
+  }
+}
+
+@media (min-width: 900px) {
+  .career {
+    /* Leaves the right edge to the track map */
+    padding-right: 8rem;
+  }
 }
 
 /* ─── Intro ─────────────────────────────────────────────────────────────── */

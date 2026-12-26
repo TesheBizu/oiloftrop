@@ -10,6 +10,7 @@
 import { useCallback, useLayoutEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { About } from './components/About';
+import { Experience } from './components/Experience';
 import { Home } from './components/Home';
 import { Projects } from './components/Projects';
 import { SectionShell } from './components/SectionShell';
@@ -46,7 +47,7 @@ export function App() {
           <About />
           <Skills />
           <Projects />
-          <SectionShell id="experience" heading="Experience" index={5} />
+          <Experience />
           <SectionShell id="contact"    heading="Contact"    index={6} />
         </main>
 

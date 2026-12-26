@@ -3,6 +3,14 @@
  *
  * The facts about Teshome that the page shows. Edit them here.
  */
+interface Milestone {
+  what: string;
+  when?: string;
+  role?: string;
+  company?: { name: string; link: string };
+  text?: string;
+}
+
 export const profile = {
   name: 'Teshome Bizuayehu',
   role: 'Fullstack Developer',
@@ -92,4 +100,21 @@ export const profile = {
       source: 'https://github.com/TesheBizu/Bookshop',
     },
   ],
+  /** In time order. Only `what` is needed */
+  experience: [
+    {
+      what: 'Starting out',
+      text: 'This is when I started building real-world projects, for mobile, desktop and web.',
+    },
+    {
+      what: 'Internship',
+      when: '8 July to 31 August 2026',
+      role: 'MERN stack developer',
+      company: { name: 'Askuala Link', link: 'https://askualalink.com/' },
+      text:
+        'During my internship I built an Event Management System ' +
+        'with MongoDB, Express, React and Node.js.',
+    },
+    { what: 'GC' },
+  ] as Milestone[],
 };
