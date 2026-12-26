@@ -1,115 +1,47 @@
-# Pit Wall — Developer Portfolio
+# Teshome Bizuayehu, developer portfolio
 
-> Step 1: Foundation — layout shell, theme system, blueprint grid.
-
-A futuristic, premium developer portfolio themed as a race engineer's control room. Built with React + Vite + TypeScript + Tailwind CSS v4.
-
----
+A full-stack portfolio: a public site, and an admin page (in progress) that changes everything on it.
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| Framework | React 19 |
-| Bundler | Vite 6 |
-| Language | TypeScript 5 (strict) |
-| Styling | Tailwind CSS v4 (Vite plugin) |
-| Fonts | `@fontsource/space-grotesk`, `@fontsource/jetbrains-mono` (no CDN) |
-| Linter | Oxlint |
+- **client/**: React 19, Vite 6, TypeScript, Tailwind CSS v4
+- **server/**: Express 5, TypeScript
+- **Database**: MongoDB Atlas (next step)
 
----
+## Run it
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js ≥ 18 (developed on v24)
-- npm ≥ 9
-
-### Install
+You need Node.js 22.9 or newer.
 
 ```bash
 npm install
-```
-
-### Run (development)
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+- Site: http://localhost:5173
+- API: http://localhost:5000/api/health
 
-### Build (production)
+In PowerShell, use `npm.cmd` instead of `npm` if scripts are blocked.
 
-```bash
-npm run build
-```
+Other commands: `npm run build` builds both apps, `npm run lint` checks the code.
 
-Output is in `dist/`.
-
-### Preview production build
-
-```bash
-npm run preview
-```
-
----
-
-## Project Structure
+## Folders
 
 ```
-src/
-├── components/
-│   ├── Header.tsx          # Sticky nav, hamburger menu, active section highlight
-│   ├── Monogram.tsx        # SVG "T" monogram
-│   ├── SectionShell.tsx    # Reusable full-height section wrapper
-│   ├── StatusBadge.tsx     # "open to work" pulsing dot label
-│   └── ThemeToggle.tsx     # Accessible Night Race / Day Race toggle
-├── hooks/
-│   ├── useActiveSection.ts # IntersectionObserver nav highlight
-│   └── useScrollProgress.ts# 0–1 scroll progress (ready for later steps)
-├── lib/
-│   ├── theme.ts            # Theme helpers (read/write localStorage, applyTheme)
-│   └── ThemeContext.tsx    # React context + provider
-├── styles/
-│   └── global.css          # Tokens, Tailwind setup, blueprint grid, base styles
-├── App.tsx
-├── main.tsx
-└── vite-env.d.ts
+client/
+  public/          files served as they are
+  src/
+    components/    shared pieces
+    sections/      Home, About, Skills, Projects, Experience, Contact
+    intro/         the intro
+    hooks/ lib/ styles/
+server/
+  src/
+    config/        settings
+    routes/        API addresses
+    middleware/    error handling
+    app.ts index.ts
 ```
 
----
+## Settings
 
-## Themes
-
-| Token | Night Race (dark) | Day Race (light) |
-|---|---|---|
-| `--bg` | `#0A0D12` | `#F2EFE6` |
-| `--panel` | `#11161D` | `#E9E5D9` |
-| `--line` | `rgba(230,234,240,0.14)` | `rgba(30,70,140,0.22)` |
-| `--text` | `#E6EAF0` | `#14181F` |
-| `--mute` | `#8A94A3` | `#4F5866` |
-| `--accent` | `#FFB020` | `#B45F06` |
-
-Theme defaults to the visitor's system preference (`prefers-color-scheme`), is remembered in `localStorage`, and is applied by an inline script in `index.html` before first paint — no flash of wrong theme.
-
-Tailwind classes `bg-bg`, `text-text`, `text-mute`, `text-accent`, `border-line`, `bg-panel` etc. map directly to these tokens.
-
----
-
-## Accessibility
-
-- All interactive elements are keyboard operable with visible focus rings.
-- `aria-pressed` on the theme toggle, `aria-current="location"` on active nav links, `aria-expanded` on the hamburger button.
-- `prefers-reduced-motion`: smooth scroll is disabled and all CSS transitions/animations are stripped.
-
----
-
-## Assumptions
-
-1. The developer's initial ("T") is used as the monogram; replace the SVG text in `Monogram.tsx` with your own.
-2. The "open to work" badge text is static — connect to real data in a later step.
-3. Oxlint was chosen as the linter (Vite's scaffold default) since the spec did not name a specific one.
-4. No `.gitignore` or CI config yet — add as needed.
-
+The server reads its settings from `server/.env`. Copy `server/.env.example` to start. Never commit `.env`.

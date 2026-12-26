@@ -10,9 +10,12 @@ node_modules/
 dist/
 dist-ssr/
 
-# Local env files
-.env.local
-.env.*.local
+*.tsbuildinfo
+
+# Settings and passwords. Only the example file, which has no real values, is shared
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
