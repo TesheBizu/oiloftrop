@@ -6,7 +6,7 @@ A full-stack portfolio: a public site, and an admin page (in progress) that chan
 
 - **client/**: React 19, Vite 6, TypeScript, Tailwind CSS v4
 - **server/**: Express 5, TypeScript
-- **Database**: MongoDB Atlas (next step)
+- **Database**: MongoDB Atlas, through Mongoose
 
 ## Run it
 
@@ -18,9 +18,11 @@ npm run dev
 ```
 
 - Site: http://localhost:5173
-- API: http://localhost:5000/api/health
+- API: http://localhost:5000/api/content
 
 In PowerShell, use `npm.cmd` instead of `npm` if scripts are blocked.
+
+The first time, fill the empty database with `npm run seed`. It never changes content that is already there.
 
 Other commands: `npm run build` builds both apps, `npm run lint` checks the code.
 
@@ -36,12 +38,15 @@ client/
     hooks/ lib/ styles/
 server/
   src/
-    config/        settings
+    config/        settings, database connection
+    models/        what the database stores
     routes/        API addresses
-    middleware/    error handling
+    controllers/   what each address does
+    middleware/    database check, error handling
+    seed/          the first content
     app.ts index.ts
 ```
 
 ## Settings
 
-The server reads its settings from `server/.env`. Copy `server/.env.example` to start. Never commit `.env`.
+The server reads its settings from `server/.env`. Copy `server/.env.example` to start, and set `MONGO_URL` to your Atlas connection string. Never commit `.env`.

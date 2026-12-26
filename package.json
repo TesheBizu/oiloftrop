@@ -13,7 +13,8 @@
   "scripts": {
     "dev": "concurrently -k -n client,server -c cyan,green \"npm run dev -w client\" \"npm run dev -w server\"",
     "build": "npm run build -w client && npm run build -w server",
-    "lint": "oxlint client/src server/src"
+    "lint": "oxlint client/src server/src",
+    "seed": "npm run seed -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

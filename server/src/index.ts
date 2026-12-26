@@ -1,9 +1,11 @@
 /**
  * index.ts
  *
- * Starts the API.
+ * Starts the API and connects it to the database. The API keeps running without
+ * the database, and tries again when a request needs it.
  */
 import { app } from './app.js';
+import { connectDatabase, explainDatabaseError } from './config/database.js';
 import { env } from './config/env.js';
 
 app.listen(env.port, (error) => {
@@ -13,3 +15,7 @@ app.listen(env.port, (error) => {
   }
   console.log(`API ready at http://localhost:${env.port}/api/health`);
 });
+
+connectDatabase()
+  .then(() => console.log('Database connected'))
+  .catch((error: unknown) => console.error(`Database: ${explainDatabaseError(error)}`));
